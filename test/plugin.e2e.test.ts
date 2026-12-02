@@ -494,13 +494,14 @@ describe('tview plugin in jbrowse-web', () => {
         look: {
           msaChars: v.data.msa.length,
           rowData: v.data.treeMetadata,
-          rows: v.rows.length,
+          rowCount: v.rowSequences.length,
           numColumns: v.numColumns,
-          rowTransform: v.rowTransform,
+          rows: v.rows,
+          facet: v.facet,
           rowPanels: v.rowPanels,
           brackets: v.transientHighlights['tview-load'],
           relativeTo: v.relativeTo,
-          residueColor: v.residueColor,
+          residues: v.residues,
           colWidth: v.colWidth,
           rowHeight: v.rowHeight,
         },
@@ -524,8 +525,8 @@ describe('tview plugin in jbrowse-web', () => {
       )) {
         session.removeView(v)
       }
-      return session.addView('TView', { ...snapshot, id: undefined }).rows
-        .length
+      return session.addView('TView', { ...snapshot, id: undefined })
+        .rowSequences.length
     }, built.snapshot)
     expect(rowsImmediately).toBe(0)
 
@@ -538,13 +539,14 @@ describe('tview plugin in jbrowse-web', () => {
         look: {
           msaChars: v.data.msa.length,
           rowData: v.data.treeMetadata,
-          rows: v.rows.length,
+          rowCount: v.rowSequences.length,
           numColumns: v.numColumns,
-          rowTransform: v.rowTransform,
+          rows: v.rows,
+          facet: v.facet,
           rowPanels: v.rowPanels,
           brackets: v.transientHighlights['tview-load'],
           relativeTo: v.relativeTo,
-          residueColor: v.residueColor,
+          residues: v.residues,
           colWidth: v.colWidth,
           rowHeight: v.rowHeight,
         },
@@ -582,14 +584,15 @@ describe('tview plugin in jbrowse-web', () => {
       )
       const insCol = site.start - 1
       const counts: Record<string, number> = {}
-      for (const r of v.rows) {
+      for (const r of v.rowSequences) {
         const c = r[1][insCol]
         counts[c] = (counts[c] ?? 0) + 1
       }
       return {
-        rows: v.rows.length,
-        distinctRowLengths: new Set(v.rows.map((r: string[]) => r[1]?.length))
-          .size,
+        rows: v.rowSequences.length,
+        distinctRowLengths: new Set(
+          v.rowSequences.map((r: string[]) => r[1]?.length),
+        ).size,
         site,
         countsAtInsertionColumn: counts,
         insertionColumnMapsTo: v.colToGenomeRegion(insCol),
@@ -635,15 +638,14 @@ describe('tview plugin in jbrowse-web', () => {
         displayName: v.displayName,
         firstRow: v.rowNames[0],
         relativeTo: v.relativeTo,
-        tracks: v.turnedOnTracks.map(
-          (t: { model: { id: string } }) => t.model.id,
-        ),
+        tracks: v.shownTracks.map((t: { model: { id: string } }) => t.model.id),
         brackets: v.transientHighlights['tview-load'].filter(
           (h: { mark?: string }) => h.mark === 'bracket',
         ).length,
-        residueColor: v.resolvedResidueColor,
+        residues: v.resolvedResidues,
         colWidth: v.colWidth,
-        rowTransform: v.rowTransform,
+        rows: v.rows,
+        facet: v.facet,
         bands: v.facetClades.map((c: { label?: string }) => c.label),
         // the view hamburger renders menuItems(); react-msaview's
         // extraViewMenuItems() has no caller, so an override there is invisible
@@ -657,15 +659,16 @@ describe('tview plugin in jbrowse-web', () => {
     expect(state.tracks).toContain('highlight-brackets')
     expect(state.tracks).toContain('position-ruler')
     expect(state.brackets).toBeGreaterThan(0)
-    expect(state.residueColor).toMatchObject({
-      field: 'residue',
+    expect(state.residues.fill).toMatchObject({
+      field: 'letter',
       scheme: 'jbrowse_dna',
     })
     expect(state.colWidth).toBe(10)
-    expect(state.rowTransform).toEqual({
-      facet: { field: 'sample', sort: ['reference', 'volvox-sorted.bam'] },
-      sort: [{ field: 'cluster' }],
+    expect(state.facet).toEqual({
+      field: 'sample',
+      sort: ['reference', 'volvox-sorted.bam'],
     })
+    expect(state.rows).toEqual({ sort: [{ field: 'cluster' }] })
     expect(state.bands).toEqual(['reference', 'volvox-sorted.bam'])
     expect(state.menuLabels).toContain('Zoom to base level on click?')
 
@@ -830,9 +833,9 @@ describe('tview plugin in jbrowse-web', () => {
       )
       return {
         bands: v.facetClades.map((c: { label?: string }) => c.label),
-        rowTransform: v.rowTransform,
-        panels: v.rowPanels.map((p: { kind: string }) => p.kind),
-        rows: v.rowNames.length,
+        rows: v.rows,
+        panels: v.rowPanels.map((p: { mark: string }) => p.mark),
+        rowCount: v.rowNames.length,
         uniqueRows: new Set(v.rowNames).size,
         arrayBracket: v.transientHighlights['tview-load'].find(
           (h: { label: string }) => h.label.endsWith(' in the reference'),
@@ -844,13 +847,13 @@ describe('tview plugin in jbrowse-web', () => {
       'volvox-sorted.bam',
       'HG002 (again)',
     ])
-    expect(state.rowTransform.sort).toEqual([
+    expect(state.rows.sort).toEqual([
       { field: 'copies', order: 'descending' },
       { field: 'cluster' },
     ])
     expect(state.panels).toEqual(['bar', 'text'])
     // the same reads arrive from both tracks, and every one keeps its row
-    expect(state.uniqueRows).toBe(state.rows)
+    expect(state.uniqueRows).toBe(state.rowCount)
     expect(state.arrayBracket).toMatch(/^\(AATG\)x\d+ in the reference$/)
     expect(errors.filter(e => /TView|tview/i.test(e))).toEqual([])
 
@@ -942,7 +945,7 @@ describe('tview plugin in jbrowse-web', () => {
         return call(id, name, args)
       }
       return {
-        rows: v.rows.map((r: string[]) => [r[0], r[1]?.length]),
+        rows: v.rowSequences.map((r: string[]) => [r[0], r[1]?.length]),
         loadedRegion: v.loadedRegion,
         state: v.viewState.kind,
       }
@@ -1029,7 +1032,7 @@ describe('base modifications', () => {
           (a: { description: string }) => a.description,
         ),
         marks: v.marks,
-        field: v.resolvedResidueColor.field,
+        field: v.resolvedResidues.fill?.field,
         menu: v
           .menuItems()
           .find((i: { label: string }) => i.label === 'Base modifications')
@@ -1048,9 +1051,9 @@ describe('base modifications', () => {
     expect(state.hoveredAnnotations).toEqual([state.onInsertion.description])
     expect(state.onInsertion.description).toMatch(/^5mC \d+%$/)
     expect(state.marks).toMatchObject([
-      { kind: 'features', encoding: { fill: { field: 'probability' } } },
+      { mark: 'features', encoding: { color: { field: 'probability' } } },
     ])
-    expect(state.field).toBe('residue')
+    expect(state.field).toBe('letter')
     expect(state.menu).toEqual(['Over base colors', 'Without base colors'])
     expect(state.snapshotBytes).toBeLessThan(20_000)
 
@@ -1093,7 +1096,7 @@ describe('base modifications', () => {
       () =>
         window.JBrowseSession.views.find(
           (x: { type: string }) => x.type === 'TView',
-        ).resolvedResidueColor.field,
+        ).resolvedResidues.fill?.field,
     )
     expect(field).toBe('feature')
     expect(await canvasColors(page)).not.toBe(byBases)

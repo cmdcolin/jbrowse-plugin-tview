@@ -120,7 +120,7 @@ describe('a load whose reads carry base modifications', () => {
 
   it('keeps the marks the view already has', async () => {
     fetchPlan.mockResolvedValue(plan(MODIFICATIONS))
-    const own: AlignmentMarkSpec[] = [{ kind: 'features', height: 3 }]
+    const own: AlignmentMarkSpec[] = [{ mark: 'features', height: 3 }]
     const model = stateModelFactory().create({
       type: 'TView',
       id: 'tview1',
@@ -138,16 +138,16 @@ describe('a load whose reads carry base modifications', () => {
   it('fills each call over the base colours, and can drop the base colours', async () => {
     fetchPlan.mockResolvedValue(plan(MODIFICATIONS))
     const model = await loaded()
-    expect(model.cellFill).toBe('residue')
+    expect(model.cellsFilledBy).toBe('residues')
     expect(
       modificationItems(model)?.map(i => ('label' in i ? i.label : '')),
     ).toEqual(['Over base colors', 'Without base colors'])
     click(model, 'Without base colors')
-    expect(model.cellFill).toBe('domain')
-    expect(model.resolvedResidueColor.scheme).toBe('jbrowse_dna')
+    expect(model.cellsFilledBy).toBe('marks')
+    expect(model.resolvedResidues.fill?.scheme).toBe('jbrowse_dna')
     click(model, 'Over base colors')
-    expect(model.cellFill).toBe('residue')
-    expect(model.residueColor).toEqual({})
+    expect(model.cellsFilledBy).toBe('residues')
+    expect(getSnapshot(model)).not.toHaveProperty('residues')
   })
 
   it('says how many calls it could not show', async () => {

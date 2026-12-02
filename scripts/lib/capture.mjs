@@ -258,7 +258,7 @@ async function capture(page, figure, { port, config }) {
   await page.waitForFunction(
     () => {
       const view = window.JBrowseSession?.views.find(v => v.type === 'TView')
-      return (view?.rows.length ?? 0) > 1
+      return (view?.rowSequences.length ?? 0) > 1
     },
     { timeout: 600_000, polling: 1000 },
   )
@@ -274,7 +274,7 @@ async function capture(page, figure, { port, config }) {
   const minRows = figure.minRowsPerColumn ?? MIN_ROWS_PER_COLUMN
   const report = await page.evaluate(minRows => {
     const view = window.JBrowseSession.views.find(v => v.type === 'TView')
-    const rows = view.rows.length
+    const rows = view.rowSequences.length
     // A column is hidden once the rows with nothing in it reach this percent,
     // so the percent that means "keep what minRows rows agree on" is a
     // function of the row count. Rounded down to a tenth, which stays inside
@@ -290,7 +290,7 @@ async function capture(page, figure, { port, config }) {
     }
     return {
       rows,
-      columns: view.rows[0]?.[1].length,
+      columns: view.rowSequences[0]?.[1].length,
       hidden: view.blanks.length,
       brackets: (view.transientHighlights['tview-load'] ?? []).length,
       copyPanels: view.rowPanels.length,
@@ -325,7 +325,7 @@ async function capture(page, figure, { port, config }) {
   await new Promise(r => setTimeout(r, 1000))
   fit.width = await page.evaluate(() => {
     const view = window.JBrowseSession.views.find(v => v.type === 'TView')
-    const columns = view.rows[0][1].length - view.blanks.length
+    const columns = view.rowSequences[0][1].length - view.blanks.length
     // the msa area minus what it currently shows, plus what it has to show
     return window.innerWidth - view.msaAreaWidth + columns * view.colWidth + 20
   })
@@ -389,7 +389,7 @@ async function capture(page, figure, { port, config }) {
     return {
       rows: Math.ceil(view.numRows * view.rowHeight - view.msaAreaHeight),
       columns: Math.ceil(
-        (view.rows[0][1].length - view.blanks.length) * view.colWidth -
+        (view.rowSequences[0][1].length - view.blanks.length) * view.colWidth -
           view.msaAreaWidth,
       ),
       window: Math.ceil(container.getBoundingClientRect().bottom - innerHeight),

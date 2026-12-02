@@ -181,7 +181,7 @@ export const LOCAL_FIGURES = [
     out: 'img/tview-modifications.png',
     view: {
       treeAreaWidth: 220,
-      residueColor: { field: 'feature' },
+      residues: { encoding: { fill: {} } },
     },
   },
   {

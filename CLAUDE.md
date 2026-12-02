@@ -21,10 +21,11 @@ Commands, figures and demos: `docs/development.md`.
 
 ## Figures
 
-- `.test-jbrowse` has to be a v5 nightly: react-msaview 11 imports
+- `.test-jbrowse` has to be a v5 nightly: react-msaview (11 on) imports
   `@jbrowse/core/util/tss-react`, which 4.3.0 does not re-export, and every
-  figure then fails with "JBrowsePluginTView is undefined". `pretest:e2e` creates
-  the directory only when it is missing, so check `.test-jbrowse/version.txt`.
+  figure then fails with "JBrowsePluginTView is undefined". `pretest:e2e`
+  creates the directory only when it is missing, so check
+  `.test-jbrowse/version.txt`.
 - Set `FIGURE_PORT` or `E2E_PORT` when 9000 is taken.
 
 ## Repeat measurement

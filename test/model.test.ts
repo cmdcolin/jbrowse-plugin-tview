@@ -6,6 +6,7 @@ import { fakeSession } from './fakeSession'
 import { fetchTviewPlan } from '../src/LaunchTView/fetchTviewPlan'
 import { REFERENCE } from '../src/LaunchTView/tview'
 import stateModelFactory from '../src/TViewPanel/model'
+import { MODIFICATION_MARK } from '../src/TViewPanel/modifications'
 
 import type { TviewPlanResult } from '../src/LaunchTView/TviewGetPlanRpc/TviewGetPlan'
 
@@ -77,6 +78,12 @@ async function loaded(snapshot: Record<string, unknown> = {}) {
   return model
 }
 
+function writtenKeys(model: ReturnType<typeof view>, keys: string[]) {
+  return Object.keys(JSON.parse(JSON.stringify(getSnapshot(model)))).filter(
+    key => keys.includes(key),
+  )
+}
+
 beforeEach(() => {
   vi.clearAllMocks()
   hovered.set(undefined)
@@ -93,40 +100,43 @@ beforeEach(() => {
 describe('a view from a bare init', () => {
   it('bands rows by sample, the reference first, and orders by copies', async () => {
     const model = await loaded()
-    expect(model.rowTransform).toEqual({
-      facet: { field: 'sample', sort: [REFERENCE, 'HG002'] },
+    expect(model.facet).toEqual({
+      field: 'sample',
+      sort: [REFERENCE, 'HG002'],
+    })
+    expect(model.rows).toEqual({
       sort: [{ field: 'copies', order: 'descending' }, { field: 'cluster' }],
     })
-    expect(model.rowPanels.map(p => p.kind)).toEqual(['bar', 'text'])
+    expect(model.rowPanels.map(p => p.mark)).toEqual(['bar', 'text'])
     expect(JSON.parse(model.data.treeMetadata!)).toEqual(handBuilt().rowData)
   })
 
   it('keeps file order and draws no copy panel without a subject array', async () => {
     fetchPlan.mockResolvedValue(handBuilt({ hasSubject: false }))
     const model = await loaded()
-    expect(model.rowTransform).toEqual({
-      facet: { field: 'sample', sort: [REFERENCE, 'HG002'] },
-      sort: [{ field: 'cluster' }],
+    expect(model.facet).toEqual({
+      field: 'sample',
+      sort: [REFERENCE, 'HG002'],
     })
+    expect(model.rows).toEqual({ sort: [{ field: 'cluster' }] })
     expect(model.rowPanels).toHaveLength(0)
   })
 
   it('draws a strip for the allele groups when the reads split into some', async () => {
     fetchPlan.mockResolvedValue(handBuilt({ hasClusters: true }))
     const model = await loaded()
-    expect(model.rowPanels.map(p => p.kind)).toEqual(['strip', 'bar', 'text'])
+    expect(model.rowPanels.map(p => p.mark)).toEqual(['rect', 'bar', 'text'])
   })
 
   it('reads every row against the reference, in DNA colours', async () => {
     const model = await loaded()
     expect(model.relativeTo).toBe(REFERENCE)
-    expect(model.resolvedResidueColor).toMatchObject({
-      channel: 'fill',
-      field: 'residue',
-      scheme: 'jbrowse_dna',
+    expect(model.resolvedResidues).toMatchObject({
+      fill: { field: 'letter', scheme: 'jbrowse_dna' },
+      color: undefined,
     })
     expect(model.rowHeight).toBe(12)
-    expect(model.labelsAlignRight).toBe(true)
+    expect(model.labelsAlign).toBe('right')
   })
 
   it('reads inserted bases against their column and keeps the reference columns', async () => {
@@ -152,13 +162,17 @@ describe('a view from a bare init', () => {
   })
 
   it('writes none of its defaults into the snapshot, and keeps a value the reader set', async () => {
-    const snapshot = getSnapshot(await loaded())
-    expect(snapshot).not.toHaveProperty('rowHeight')
-    expect(snapshot).not.toHaveProperty('labelsAlignRight')
-    expect(snapshot).not.toHaveProperty('residueColor')
-    const model = await loaded({ rowHeight: 16, labelsAlignRight: false })
+    expect(
+      writtenKeys(await loaded(), [
+        'rowHeight',
+        'labels',
+        'residues',
+        'tracks',
+      ]),
+    ).toEqual([])
+    const model = await loaded({ rowHeight: 16, labels: { align: 'left' } })
     expect(model.rowHeight).toBe(16)
-    expect(model.labelsAlignRight).toBe(false)
+    expect(model.labelsAlign).toBe('left')
   })
 
   it('numbers the reference row in the genome’s coordinates', async () => {
@@ -181,6 +195,142 @@ describe('a view from a bare init', () => {
     const snapshot = getSnapshot(await loaded())
     expect(snapshot.data).toEqual({})
     expect(snapshot.init).toBeDefined()
+  })
+})
+
+const SAVED_BY_3_1_1 = {
+  rowTransform: {
+    facet: { field: 'sample', sort: [REFERENCE, 'HG002'] },
+    sort: [{ field: 'copies', order: 'descending' }, { field: 'cluster' }],
+  },
+  rowPanels: [
+    {
+      kind: 'strip',
+      header: 'group',
+      width: 8,
+      encoding: {
+        fill: {
+          field: 'cluster',
+          scale: { type: 'ordinal', scheme: 'okabeito' },
+          legend: { title: 'allele group' },
+        },
+      },
+    },
+    {
+      kind: 'bar',
+      header: 'copies',
+      width: 60,
+      encoding: { x: { field: 'copies', scale: { domainMin: 0 } } },
+    },
+  ],
+  marks: [
+    {
+      kind: 'features',
+      height: { band: 1 },
+      encoding: {
+        fill: {
+          field: 'probability',
+          scale: {
+            type: 'linear',
+            domainMin: 0,
+            domainMax: 100,
+            range: ['#0000ff', '#ff0000'],
+          },
+          legend: { title: 'modification %' },
+        },
+      },
+    },
+  ],
+}
+
+function notices(model: ReturnType<typeof view>) {
+  return [
+    ...model.warnings,
+    ...model.rowsWarnings,
+    ...model.scaleProblems,
+    ...model.markProblems,
+  ]
+}
+
+const shownTracks = (model: ReturnType<typeof view>) =>
+  model.shownTracks.map(t => t.model.id)
+
+describe('a session saved by 3.1.1', () => {
+  it('opens in the 12.0 spellings, in DNA colours with labels on the right', async () => {
+    const model = view(SAVED_BY_3_1_1)
+    expect(model.rows).toEqual({
+      sort: [{ field: 'copies', order: 'descending' }, { field: 'cluster' }],
+    })
+    expect(model.facet).toEqual({
+      field: 'sample',
+      sort: [REFERENCE, 'HG002'],
+    })
+    expect(model.rowPanels).toEqual([
+      {
+        mark: 'rect',
+        name: 'group',
+        width: 8,
+        encoding: {
+          color: {
+            field: 'cluster',
+            scale: { type: 'ordinal', scheme: 'okabeito' },
+            legend: { title: 'allele group' },
+          },
+        },
+      },
+      {
+        mark: 'bar',
+        name: 'copies',
+        width: 60,
+        encoding: { x: { field: 'copies', scale: { domainMin: 0 } } },
+      },
+    ])
+    expect(model.marks).toEqual([MODIFICATION_MARK])
+    await new Promise(r => setTimeout(r, 0))
+    expect(model.resolvedResidues).toMatchObject({
+      fill: { field: 'letter', scheme: 'jbrowse_dna' },
+      color: undefined,
+    })
+    expect(model.labelsAlign).toBe('right')
+    expect(shownTracks(model)).toContain('position-ruler')
+    expect(shownTracks(model)).not.toContain('conservation')
+    expect(notices(model)).toEqual([])
+    expect(
+      writtenKeys(model, [
+        'rowTransform',
+        'residueColor',
+        'labelsAlignRight',
+        'turnedOffTracks',
+        'residues',
+        'labels',
+        'tracks',
+      ]),
+    ).toEqual([])
+  })
+
+  it("keeps the reader's choices", async () => {
+    const model = await loaded({
+      ...SAVED_BY_3_1_1,
+      labelsAlignRight: false,
+      residueColor: { field: 'feature' },
+      turnedOffTracks: { 'position-ruler': true, conservation: false },
+    })
+    expect(model.labelsAlign).toBe('left')
+    expect(model.resolvedResidues.fill).toMatchObject({
+      field: 'feature',
+      scheme: 'jbrowse_dna',
+    })
+    expect(shownTracks(model)).not.toContain('position-ruler')
+    expect(shownTracks(model)).toContain('conservation')
+    expect(notices(model)).toEqual([])
+    expect(getSnapshot(model)).toMatchObject({
+      labels: { align: 'left' },
+      residues: { encoding: { fill: {} } },
+      tracks: {
+        'position-ruler': { show: false },
+        conservation: { show: true },
+      },
+    })
   })
 })
 
