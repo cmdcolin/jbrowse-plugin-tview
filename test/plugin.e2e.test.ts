@@ -134,7 +134,7 @@ async function waitForTView(page: Page) {
     () =>
       window.JBrowseSession.views.find(
         (v: { type: string }) => v.type === 'TView',
-      )?.rows.length > 0,
+      )?.rowSequences.length > 0,
     { timeout: 60_000 },
   )
 }
