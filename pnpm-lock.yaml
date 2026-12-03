@@ -28,17 +28,17 @@ importers:
         specifier: ^5.0.11
         version: 5.0.11
       '@jbrowse/core':
-        specifier: 5.0.0-beta.23
-        version: 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 5.0.0-beta.24
+        version: 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@jbrowse/mobx-state-tree':
         specifier: ^6.1.0
-        version: 6.10.1(mobx@7.1.7)
+        version: 6.10.1(mobx@7.1.8)
       '@jbrowse/modifications-utils':
-        specifier: 5.0.0-beta.23
-        version: 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 5.0.0-beta.24
+        version: 5.0.0-beta.24
       '@jbrowse/plugin-linear-genome-view':
-        specifier: 5.0.0-beta.23
-        version: 5.0.0-beta.23(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: 5.0.0-beta.24
+        version: 5.0.0-beta.24(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@mui/icons-material':
         specifier: ^9.3.1
         version: 9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
@@ -70,11 +70,11 @@ importers:
         specifier: ^7.1.1
         version: 7.1.1(eslint@10.9.1)
       mobx:
-        specifier: ^7.0.0
-        version: 7.1.7
+        specifier: ^7.1.8
+        version: 7.1.8
       mobx-react:
         specifier: ^10.0.0
-        version: 10.0.4(mobx@7.1.7)(react@19.2.8)
+        version: 10.0.4(mobx@7.1.8)(react@19.2.8)
       prettier:
         specifier: ^3.9.6
         version: 3.9.6
@@ -92,7 +92,7 @@ importers:
         version: 19.2.8(react@19.2.8)
       react-msaview:
         specifier: ^12.0.0
-        version: 12.0.0(@jbrowse/core@5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.7))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.7)(react@19.2.8))(mobx@7.1.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        version: 12.0.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       rimraf:
         specifier: ^6.1.3
         version: 6.1.3
@@ -533,26 +533,26 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@jbrowse/add-track-core@5.0.0-beta.23':
-    resolution: {integrity: sha512-xOQaXMU+1rN/LIdHjPL5w1MLOAl9pS+sQ0lV3/hXOJr1VU8K4lcXoB3cum8e1WPJgVq9jUM9m3G5ZiSOJPo3ZA==}
+  '@jbrowse/add-track-core@5.0.0-beta.24':
+    resolution: {integrity: sha512-OfSdsBBDYZSmvb4T7ok2X3F6u3r4Us2kbMqCRE3IBJn96Z0GhBPXknthvpyNByNwQlW3cWZXT8gvKEDO0/3hig==}
 
-  '@jbrowse/cigar-utils@5.0.0-beta.23':
-    resolution: {integrity: sha512-YXN9RyTBfdZCVRFyPdmFrn0lRm54tI7VUUfkI3mHapAGVClmow/ayNPxL7tCakR/UOVHKBcazeOdaWpZt/AxNg==}
+  '@jbrowse/cigar-utils@5.0.0-beta.24':
+    resolution: {integrity: sha512-Ocf+tvm1jnnZi9XD7tO9ru9Nor1NjCUp54JHd+re7wL8TBNd4w7FnNzC8lg46pqDMXvVEaVCVpaKU95NGpHJXA==}
 
-  '@jbrowse/core@5.0.0-beta.23':
-    resolution: {integrity: sha512-7lscFW0wgy4AUsPPtAr8dA/Tu3XiT95D4ZdznvuModoG0xprApx7FFAyk8YJ/QtVzfFOxtn5t1JXCEO2cNddDw==}
+  '@jbrowse/core@5.0.0-beta.24':
+    resolution: {integrity: sha512-t/9o+l2faKSlPqcP9VLRx5dYwnvS7KfTUF8N/Hiy4p+Hgod/l3tn7/Pja4GotJgGaUjg0yodotrDBRy9Wwk+wA==}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
 
-  '@jbrowse/display-kit@5.0.0-beta.23':
-    resolution: {integrity: sha512-fwjXBVs5LQ9HsnzqfjUOMPjnUdVTLcK1f7yjhfXQw1usiZe2atYnMAcaNaPt+qM+H7iQTRWorsYkLs5Exvwltw==}
+  '@jbrowse/display-kit@5.0.0-beta.24':
+    resolution: {integrity: sha512-CG0uKkuxBbw21vH5vEAG2l8FTNuzRizTUuQUSulkN/K0EB5rxCEcdu+NRdppTCcPoiyl1dxWfQReOVuEnf4QNQ==}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
 
-  '@jbrowse/display-ui@5.0.0-beta.23':
-    resolution: {integrity: sha512-9+zTyUjHVrTH5Z6z0aztdsjXV5mZEOb8IdeEFdDSlIwLU8hv+Mopriz5EVBxh5CQrvx5hMV5SRdbAhmin/ukSw==}
+  '@jbrowse/display-ui@5.0.0-beta.24':
+    resolution: {integrity: sha512-sbTfR4TkO0s1HuR2g+RmNz/0Fc0vM035ZU+Q0fG1ZSsTvefm+XqyPd3Lmpv4QdbTDY9M0T/0zPfU5Q9gsrN1KQ==}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
@@ -560,8 +560,8 @@ packages:
   '@jbrowse/jexl@8.0.1':
     resolution: {integrity: sha512-uzXOSETpweJ9WxgHZ6A+XRvlKiEPnne8qbo7D8BsqpSD7QJmEUsc5dMy1cdStTIE1zlk1cHkYVP+KElOmF2/lw==}
 
-  '@jbrowse/launch-args@5.0.0-beta.23':
-    resolution: {integrity: sha512-tq8Csrhb/upizLjhO18sMMTKbQMpYNwt3Fnb9VmpejSS3ZC1vjm/KY4JQa7C9wzajJcx/5VgYYOOakOcOcWcxQ==}
+  '@jbrowse/launch-args@5.0.0-beta.24':
+    resolution: {integrity: sha512-KR8BdQNgcTRVCKpxEgBLe0TJbJ5JNjmXhjEWDgeSM48vjlM7gydwAtiGhW/pa33HCbfez9nULz07nhPjS8OXEw==}
 
   '@jbrowse/mobx-state-tree@6.10.1':
     resolution: {integrity: sha512-aoSPZ4N0H2m1p5dU62O3TDtDMoBXnowuWSc0vypVt1Dj7B4cPiIo/LPwUM/WQGTTIX3mPnUYfMPRipSaSZ5V7A==}
@@ -569,14 +569,11 @@ packages:
     peerDependencies:
       mobx: ^7.0.0
 
-  '@jbrowse/modifications-utils@5.0.0-beta.23':
-    resolution: {integrity: sha512-PsBkgIxtTMAHDQ21jXiROeugNkE4uObV4QO5tBS1dEnK666mN0AX8hWueHx23rTeH12pQhRtgIiSTqWCryvTmw==}
-    peerDependencies:
-      react: '>=19.0.0'
-      react-dom: '>=19.0.0'
+  '@jbrowse/modifications-utils@5.0.0-beta.24':
+    resolution: {integrity: sha512-XPI2D940qq1NB0Ye3DyC9yEBybTHPK4feIQkR5LZjqHDpdHdEBGb3Bsrs77LLngHBD2QLXYj587aiZrmas9sqQ==}
 
-  '@jbrowse/plugin-linear-genome-view@5.0.0-beta.23':
-    resolution: {integrity: sha512-4KGffMx+ZrgTCd0hS9rMfzdNB4pqoR0K6RTZ14AzfQE7O2ar51osIb/++7CWs/6hkyTLzHaCfCEYXE7ThZS36w==}
+  '@jbrowse/plugin-linear-genome-view@5.0.0-beta.24':
+    resolution: {integrity: sha512-BaavY67hOve7asSurfq6IJ/FZVyahJPqsMtlTGp9yI7tpLS7YokeMEXvysx7NhvkAMaW4fL3MdFWY5SCTWD06A==}
     peerDependencies:
       react: '>=19.0.0'
       react-dom: '>=19.0.0'
@@ -589,8 +586,8 @@ packages:
     resolution: {integrity: sha512-zToC0THd94TGr4cWMp9eOCRB8eeN004ncajZzVOoM8WEWV90YMTX5SX9zY6Nk1hhY7ASKWnfOmguXt7SoXaLzw==}
     engines: {node: '>=22'}
 
-  '@jbrowse/render-core@5.0.0-beta.23':
-    resolution: {integrity: sha512-lIQlYTWG7tDc3R8iplXN46VRCF4i+kxxhbcPMT6KJaAvKzwPeN4x5vlSp//FafsnzHpEUo4470Z9j6qzENmaVA==}
+  '@jbrowse/render-core@5.0.0-beta.24':
+    resolution: {integrity: sha512-NKbxez//ntCYR1ygn3OPxOgho7G1Hl298RSJTSxs79rksit4gz1TE/67Pui7DRXLBhhDJ+Ju6rjZVLjqVaLYzA==}
     peerDependencies:
       react: '>=19.0.0'
 
@@ -2010,8 +2007,8 @@ packages:
       mobx: ^7.0.0
       react: ^18 || ^19
 
-  mobx@7.1.7:
-    resolution: {integrity: sha512-fzFPm0u0xHxrAyjFsjfA/a99JgyvLh8R/bnTe7uD37cwbO5O7OUrv/e6Q4rlYdBGCf3rR/pVvh1OVMPF10ghng==}
+  mobx@7.1.8:
+    resolution: {integrity: sha512-jKBLu8+6ok7eNuN4mmUT29VsSUnAsK+vNPzXF8uJ1qmlaiUGTgHo2CFGfRoNUsDhq5ctKVZhV0R3S7elrEDZww==}
 
   modern-tar@0.8.4:
     resolution: {integrity: sha512-gN54ddmyzEg10orwZ2u4OOv+bjpMWdIl5jIkodK97bMq8QBSL5c0D7YX0lT1Ooz+99S7+PvFbnxzdjgHo1r41g==}
@@ -2316,8 +2313,8 @@ packages:
   siginfo@2.0.0:
     resolution: {integrity: sha512-ybx0WO1/8bSBLEWXZvEd7gMW3Sn3JFlW3TvX1nREbDLRNQNaeNN8WK0meBwPdAaOI7TtRRRJn/Es1zhrrCHu7g==}
 
-  source-map-js@1.2.4:
-    resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   source-map@0.5.7:
@@ -3072,11 +3069,11 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@jbrowse/add-track-core@5.0.0-beta.23': {}
+  '@jbrowse/add-track-core@5.0.0-beta.24': {}
 
-  '@jbrowse/cigar-utils@5.0.0-beta.23': {}
+  '@jbrowse/cigar-utils@5.0.0-beta.24': {}
 
-  '@jbrowse/core@5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
       '@emotion/cache': 11.14.0
       '@emotion/react': 11.14.0(@types/react@19.2.18)(react@19.2.8)
@@ -3087,11 +3084,11 @@ snapshots:
       '@gmod/range-cache-filehandle': 2.0.0
       '@gmod/shared-read-cache': 2.1.0
       '@gmod/vcf': 7.4.0
-      '@jbrowse/add-track-core': 5.0.0-beta.23
+      '@jbrowse/add-track-core': 5.0.0-beta.24
       '@jbrowse/jexl': 8.0.1
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
       '@jbrowse/quick-lru': 8.0.0
-      '@jbrowse/render-core': 5.0.0-beta.23(react@19.2.8)
+      '@jbrowse/render-core': 5.0.0-beta.24(react@19.2.8)
       '@leeoniya/ufuzzy': 1.0.19
       '@mui/icons-material': 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
       '@mui/material': 9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
@@ -3102,28 +3099,28 @@ snapshots:
       dompurify: 3.5.0
       generic-filehandle2: 2.5.1
       idb: 8.0.4
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
       rxjs: 7.8.2
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
     transitivePeerDependencies:
       - '@emotion/styled'
       - '@mui/material-pigment-css'
       - '@types/react'
       - supports-color
 
-  '@jbrowse/display-kit@5.0.0-beta.23(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@jbrowse/display-kit@5.0.0-beta.24(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@jbrowse/core': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/display-ui': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
-      '@jbrowse/render-core': 5.0.0-beta.23(react@19.2.8)
+      '@jbrowse/core': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/display-ui': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
+      '@jbrowse/render-core': 5.0.0-beta.24(react@19.2.8)
       '@mui/icons-material': 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
       '@mui/material': 9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
     transitivePeerDependencies:
@@ -3133,12 +3130,12 @@ snapshots:
       - '@types/react'
       - supports-color
 
-  '@jbrowse/display-ui@5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@jbrowse/display-ui@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@jbrowse/core': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      '@jbrowse/core': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
     transitivePeerDependencies:
@@ -3149,39 +3146,31 @@ snapshots:
 
   '@jbrowse/jexl@8.0.1': {}
 
-  '@jbrowse/launch-args@5.0.0-beta.23':
+  '@jbrowse/launch-args@5.0.0-beta.24':
     dependencies:
-      '@jbrowse/add-track-core': 5.0.0-beta.23
-      '@jbrowse/cigar-utils': 5.0.0-beta.23
+      '@jbrowse/add-track-core': 5.0.0-beta.24
+      '@jbrowse/cigar-utils': 5.0.0-beta.24
 
-  '@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.7)':
+  '@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8)':
     dependencies:
-      mobx: 7.1.7
+      mobx: 7.1.8
 
-  '@jbrowse/modifications-utils@5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@jbrowse/modifications-utils@5.0.0-beta.24':
     dependencies:
-      '@jbrowse/cigar-utils': 5.0.0-beta.23
-      '@jbrowse/core': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      react: 19.2.8
-      react-dom: 19.2.8(react@19.2.8)
-    transitivePeerDependencies:
-      - '@emotion/styled'
-      - '@mui/material-pigment-css'
-      - '@types/react'
-      - supports-color
+      '@jbrowse/cigar-utils': 5.0.0-beta.24
 
-  '@jbrowse/plugin-linear-genome-view@5.0.0-beta.23(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
+  '@jbrowse/plugin-linear-genome-view@5.0.0-beta.24(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)':
     dependencies:
-      '@jbrowse/core': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/display-kit': 5.0.0-beta.23(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/display-ui': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/launch-args': 5.0.0-beta.23
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
-      '@jbrowse/render-core': 5.0.0-beta.23(react@19.2.8)
+      '@jbrowse/core': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/display-kit': 5.0.0-beta.24(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/display-ui': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/launch-args': 5.0.0-beta.24
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
+      '@jbrowse/render-core': 5.0.0-beta.24(react@19.2.8)
       '@mui/icons-material': 9.6.0(@mui/material@9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
       '@mui/material': 9.6.0(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
     transitivePeerDependencies:
@@ -3195,11 +3184,11 @@ snapshots:
 
   '@jbrowse/quick-lru@8.0.0': {}
 
-  '@jbrowse/render-core@5.0.0-beta.23(react@19.2.8)':
+  '@jbrowse/render-core@5.0.0-beta.24(react@19.2.8)':
     dependencies:
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
 
   '@jbrowse/svgcanvas@12.0.0': {}
@@ -4682,18 +4671,18 @@ snapshots:
 
   mitt@3.0.1: {}
 
-  mobx-react-lite@5.1.4(mobx@7.1.7)(react@19.2.8):
+  mobx-react-lite@5.1.4(mobx@7.1.8)(react@19.2.8):
     dependencies:
-      mobx: 7.1.7
+      mobx: 7.1.8
       react: 19.2.8
 
-  mobx-react@10.0.4(mobx@7.1.7)(react@19.2.8):
+  mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8):
     dependencies:
-      mobx: 7.1.7
-      mobx-react-lite: 5.1.4(mobx@7.1.7)(react@19.2.8)
+      mobx: 7.1.8
+      mobx-react-lite: 5.1.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
 
-  mobx@7.1.7: {}
+  mobx@7.1.8: {}
 
   modern-tar@0.8.4: {}
 
@@ -4824,7 +4813,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.18
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   prelude-ls@1.2.1: {}
 
@@ -4879,18 +4868,18 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-msaview@12.0.0(@jbrowse/core@5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.7))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.7)(react@19.2.8))(mobx@7.1.7)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  react-msaview@12.0.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@gmod/newick': 1.1.0
-      '@jbrowse/core': 5.0.0-beta.23(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
-      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.7)
+      '@jbrowse/core': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+      '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
       '@jbrowse/svgcanvas': 12.0.0
       '@mui/icons-material': 9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
       '@mui/material': 9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       colord: 2.10.0
       flatbush: 4.7.0
-      mobx: 7.1.7
-      mobx-react: 10.0.4(mobx@7.1.7)(react@19.2.8)
+      mobx: 7.1.8
+      mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       msa-coordinates: 12.0.0
       msa-parsers: 12.0.0
       react: 19.2.8
@@ -5062,7 +5051,7 @@ snapshots:
 
   siginfo@2.0.0: {}
 
-  source-map-js@1.2.4: {}
+  source-map-js@1.3.0: {}
 
   source-map@0.5.7: {}
 
