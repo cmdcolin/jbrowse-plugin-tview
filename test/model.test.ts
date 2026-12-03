@@ -79,9 +79,7 @@ async function loaded(snapshot: Record<string, unknown> = {}) {
 }
 
 function writtenKeys(model: ReturnType<typeof view>, keys: string[]) {
-  return Object.keys(JSON.parse(JSON.stringify(getSnapshot(model)))).filter(
-    key => keys.includes(key),
-  )
+  return Object.keys(getSnapshot(model)).filter(key => keys.includes(key))
 }
 
 beforeEach(() => {
