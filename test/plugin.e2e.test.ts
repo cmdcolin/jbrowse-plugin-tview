@@ -1052,7 +1052,10 @@ describe('base modifications', () => {
     expect(state.hoveredAnnotations).toEqual([state.onInsertion.description])
     expect(state.onInsertion.description).toMatch(/^5mC \d+%$/)
     expect(state.marks).toMatchObject([
-      { mark: 'features', encoding: { color: { field: 'probability' } } },
+      {
+        mark: { type: 'features' },
+        encoding: { color: { field: 'probability' } },
+      },
     ])
     expect(state.field).toBe('letter')
     expect(state.menu).toEqual(['Over base colors', 'Without base colors'])
