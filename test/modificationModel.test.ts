@@ -120,7 +120,7 @@ describe('a load whose reads carry base modifications', () => {
 
   it('keeps the marks the view already has', async () => {
     fetchPlan.mockResolvedValue(plan(MODIFICATIONS))
-    const own: AlignmentMarkSpec[] = [{ mark: 'features', height: 3 }]
+    const own: AlignmentMarkSpec[] = [{ mark: { type: 'features', height: 3 } }]
     const model = stateModelFactory().create({
       type: 'TView',
       id: 'tview1',
