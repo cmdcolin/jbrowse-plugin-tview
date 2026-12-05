@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { fakeSession } from './fakeSession'
 import {
   alignmentsTrackIds,
+  isGenomeView,
   launchTView,
   regionLaunch,
+  wholeBaseRegions,
 } from '../src/LaunchTView/launch'
 import {
   CURRENT_REGION_LABEL,
@@ -43,6 +45,33 @@ describe('alignmentsTrackIds', () => {
         track('volvox_bam_again', 'LinearAlignmentsDisplay'),
       ]),
     ).toEqual(['volvox_bam', 'volvox_bam_again'])
+  })
+})
+
+describe('wholeBaseRegions', () => {
+  const base = { id: 'lgv', tracks: [] }
+
+  it('reads visibleWholeBaseRegions where the host has it beside the content blocks', () => {
+    const view = {
+      ...base,
+      visibleWholeBaseRegions: [region(100, 200)],
+      visibleRegions: [{ ...region(99.5, 200.25), offsetPx: 0 }],
+    }
+    expect(isGenomeView(view)).toBe(true)
+    expect(isGenomeView(view) && wholeBaseRegions(view)).toEqual([
+      region(100, 200),
+    ])
+  })
+
+  it('reads visibleRegions on a host that renamed the getter', () => {
+    const view = { ...base, visibleRegions: [region(100, 200)] }
+    expect(isGenomeView(view) && wholeBaseRegions(view)).toEqual([
+      region(100, 200),
+    ])
+  })
+
+  it('takes a view with neither as no genome view', () => {
+    expect(isGenomeView(base)).toBe(false)
   })
 })
 

@@ -238,7 +238,7 @@ describe('tview plugin in jbrowse-web', () => {
       const session = window.JBrowseSession
       const lgv = session.views[0]
       const v = session.views.find((x: { type: string }) => x.type === 'TView')
-      const [r] = lgv.visibleWholeBaseRegions
+      const [r] = lgv.visibleWholeBaseRegions ?? lgv.visibleRegions
       const n = (x: number) => x.toLocaleString('en-US')
       return {
         expectedLoc: `${r.refName}:${n(r.start + 1)}..${n(r.end)}`,
@@ -437,7 +437,8 @@ describe('tview plugin in jbrowse-web', () => {
     const state = await page.evaluate(() => {
       const session = window.JBrowseSession
       const v = session.views.find((x: { type: string }) => x.type === 'TView')
-      const [r] = session.views[0].visibleWholeBaseRegions
+      const lgv = session.views[0]
+      const [r] = lgv.visibleWholeBaseRegions ?? lgv.visibleRegions
       return {
         loadedRegion: v.loadedRegion,
         visible: { refName: r.refName, start: r.start, end: r.end },
