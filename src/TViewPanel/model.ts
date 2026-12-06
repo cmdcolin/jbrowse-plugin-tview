@@ -12,6 +12,7 @@ import {
   modificationAnnotations,
   modificationMenu,
 } from './modifications'
+import { REFERENCE_ALLELE } from '../LaunchTView/clusters'
 import { fetchTviewPlan } from '../LaunchTView/fetchTviewPlan'
 import { MAX_CELLS } from '../LaunchTView/limits'
 import { REFERENCE } from '../LaunchTView/tview'
@@ -97,11 +98,22 @@ const CLUSTER_STRIP: RowPanelSpec = {
   width: 8,
   encoding: {
     color: {
-      field: 'cluster',
-      scale: { type: 'ordinal', scheme: 'okabeito' },
-      legend: { title: 'allele group' },
+      field: 'allele',
+      scale: {
+        type: 'ordinal',
+        domain: [REFERENCE_ALLELE],
+        range: ['#9e9e9e', '#e69f00', '#56b4e9', '#009e73', '#cc79a7'],
+      },
+      legend: { title: 'allele' },
     },
   },
+}
+
+const ALLELE_HEADINGS: RowPanelSpec = {
+  mark: 'text',
+  name: 'allele',
+  width: 150,
+  encoding: { text: { field: 'alleleHeading' } },
 }
 
 const COPY_PANELS: RowPanelSpec[] = [
@@ -180,6 +192,12 @@ export default function stateModelFactory() {
          * #property
          */
         zoomToBaseLevel: types.optional(types.boolean, false),
+        /**
+         * #property
+         * whether the connected genome view marks the insertions and repeats
+         * whose brackets are coloured
+         */
+        markGenomeView: types.optional(types.boolean, true),
       }),
     )
     .volatile(() => ({
@@ -188,6 +206,7 @@ export default function stateModelFactory() {
        * the reference region the loaded alignment spans
        */
       loadedRegion: undefined as IRegion | undefined,
+      loadedLandmarks: [] as TviewPlanResult['landmarks'],
       /**
        * #volatile
        * the base modification calls the last load placed, when its reads had any
@@ -406,6 +425,7 @@ export default function stateModelFactory() {
         const bySubject = result.hasSubject
         const rebuilt = new Set(highlights.map(highlightKey))
         self.loadedRegion = region
+        self.loadedLandmarks = result.landmarks
         self.setMSA(result.msa)
         this.setModifications(result.modifications)
         self.data.setTree(undefined)
@@ -416,7 +436,7 @@ export default function stateModelFactory() {
           sort: [REFERENCE, ...result.samples],
         })
         self.setRowPanels([
-          ...(hasClusters ? [CLUSTER_STRIP] : []),
+          ...(hasClusters ? [CLUSTER_STRIP, ALLELE_HEADINGS] : []),
           ...(bySubject ? COPY_PANELS : []),
         ])
         self.setRowCoordinates([
@@ -449,6 +469,12 @@ export default function stateModelFactory() {
        */
       setZoomToBaseLevel(arg: boolean) {
         self.zoomToBaseLevel = arg
+      },
+      /**
+       * #action
+       */
+      setMarkGenomeView(arg: boolean) {
+        self.markGenomeView = arg
       },
       /**
        * #action
@@ -597,6 +623,14 @@ export default function stateModelFactory() {
               checked: self.zoomToBaseLevel,
               onClick: () => {
                 self.setZoomToBaseLevel(!self.zoomToBaseLevel)
+              },
+            },
+            {
+              label: 'Mark insertions and repeats in the genome view',
+              type: 'checkbox',
+              checked: self.markGenomeView,
+              onClick: () => {
+                self.setMarkGenomeView(!self.markGenomeView)
               },
             },
           ]

@@ -9,22 +9,24 @@ PacBio HiFi from the GIAB Ashkenazi trio.
 
 ## A repeat expansion
 
-![The ATXN3 CTG repeat in HG004. Above, a JBrowse pileup where half the reads have a purple box labelled 24 to 40 at one of two positions. Below, a tview of the same reads with the repeat laid out a copy per block and a copy count beside each row: 21 in the top rows, whose 13 extra CTG copies are drawn as letters, and 8 in the rest](img/repeat-atxn3-hg004.png)
+![The ATXN3 CTG repeat in HG004. Above, a JBrowse pileup where half the reads have a purple box labelled 24 to 40 at one of two positions, beside an orange band over the reference's repeat. Below, a tview of the same reads with the repeat laid out a copy per block and a copy count beside each row, under an orange bracket: 21 in the rows headed 21 copies, 30 reads, whose 13 extra CTG copies are drawn as letters, and 8 in the rows headed reference, 21 reads](img/repeat-atxn3-hg004.png)
 
 The pileup has a box with a length on each expanded read. The tview counts the
 copies in each read: 21 on one allele of ATXN3, and the reference's 8 on the
-other. [Open it live][tview-demo-atxn3-hg004].
+other. The repeat has one colour in both views. [Open it
+live][tview-demo-atxn3-hg004].
 
 ## An insertion
 
-![A 50bp insertion in HG002 after chr1:18,094,810. Above, a JBrowse pileup with a purple box labelled 50 on about half the reads. Below, a tview where those reads sit together under a bracket labelled +50bp, their 50 inserted bases in columns and identical from read to read](img/insertion-50bp.png)
+![A 50bp insertion in HG002 after chr1:18,094,810. Above, a JBrowse pileup with a purple box labelled 50 on about half the reads and an orange bar through them. Below, a tview where those reads are headed +50bp, 22 reads, under an orange bracket labelled +50bp, their 50 inserted bases in columns and identical from read to read, above the rows headed reference, 24 reads](img/insertion-50bp.png)
 
-Where the pileup has a box labelled 50, the tview has the 50 bases, grouped
-above the reads without them. [Open it live][tview-demo-ins50].
+Where the pileup has a box labelled 50, the tview has the 50 bases, in the reads
+named `+50bp` above the reads named `reference`. [Open it
+live][tview-demo-ins50].
 
 ## Several samples
 
-![A 283bp Alu insertion in NPHP4 in the GIAB trio, at 3px a base, in a band per sample. The inserted columns are filled in the top half of the son's band and of the father's, and empty in the mother's](img/insertion-alu-trio.png)
+![A 283bp Alu insertion in NPHP4 in the GIAB trio, at 3px a base, in a band per sample. The inserted columns are filled in the rows headed +283bp in the son's band and in the father's, and empty in the rows headed reference, which are all of the mother's band](img/insertion-alu-trio.png)
 
 A band per file. The son and the father have this 283bp Alu in half their reads,
 and the mother has none of it. [Open it live][tview-demo-alu-trio].

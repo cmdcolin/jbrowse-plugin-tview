@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 
 import { clusterReads } from '../src/LaunchTView/clusters'
-import { REFERENCE, parseRead, planTviewMsa } from '../src/LaunchTView/tview'
+import {
+  REFERENCE,
+  parseRead,
+  planHighlights,
+  planLandmarks,
+  planRowData,
+  planTviewMsa,
+} from '../src/LaunchTView/tview'
 
 import type { AlignmentFeature } from '../src/LaunchTView/tview'
 
@@ -53,6 +60,81 @@ function groups(clusters: Map<string, string>) {
   }
   return ret
 }
+
+describe('clusterAlleles', () => {
+  const p = plan([
+    withInsertion('ins1'),
+    plain('ref1'),
+    withInsertion('ins2'),
+    plain('ref2'),
+    withInsertion('ins3'),
+  ])
+
+  it('names each group for what its reads have at the site the groups differ at', () => {
+    expect(Object.fromEntries(p.alleles)).toEqual({
+      ins1: '+12bp',
+      ins2: '+12bp',
+      ins3: '+12bp',
+      ref1: 'reference',
+      ref2: 'reference',
+    })
+  })
+
+  it('heads the first row of each group with its allele and read count', () => {
+    const headings = Object.entries(planRowData(p)).flatMap(([name, row]) =>
+      'alleleHeading' in row ? [[name, row.alleleHeading]] : [],
+    )
+    expect(headings).toEqual([
+      ['ins1', '+12bp, 3 reads'],
+      ['ref1', 'reference, 2 reads'],
+    ])
+  })
+
+  it('colours the bracket of the insertion and marks it on the reference', () => {
+    expect(planHighlights(p)).toEqual([
+      {
+        start: 16,
+        end: 27,
+        label: '+12bp after chr1:15',
+        mark: 'bracket',
+        color: '#e69f00',
+      },
+    ])
+    expect(planLandmarks(p)).toEqual([
+      { refName: 'chr1', start: 15, end: 15, color: '#e69f00' },
+    ])
+  })
+
+  it('names a sample whose reads agree for what they have where the samples differ', () => {
+    const trio = plan(
+      [
+        withInsertion('son1'),
+        plain('son2'),
+        withInsertion('son3'),
+        plain('son4'),
+        plain('mum1'),
+        plain('mum2'),
+        plain('mum3'),
+      ],
+      ['son', 'son', 'son', 'son', 'mum', 'mum', 'mum'],
+    )
+    expect(trio.clusters.has('mum1')).toBe(false)
+    expect(planRowData(trio).mum1).toEqual({
+      sample: 'mum',
+      allele: 'reference',
+      alleleHeading: 'reference, 3 reads',
+    })
+  })
+
+  it('leaves the bracket of an insertion one read has uncoloured', () => {
+    const lone = plan([
+      withInsertion('ins1'),
+      ...Array.from({ length: 9 }, (_, i) => plain(`ref${i}`)),
+    ])
+    expect(planHighlights(lone).map(h => h.color)).toEqual([undefined])
+    expect(planLandmarks(lone)).toEqual([])
+  })
+})
 
 describe('clusterReads', () => {
   it('puts the reads with an insertion in one group and the rest in another', () => {

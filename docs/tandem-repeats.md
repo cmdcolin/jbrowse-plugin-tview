@@ -19,7 +19,8 @@ the reference's 8 on the other. [Open this one live][tview-demo-atxn3-hg004].
   [allele group](insertions.md#reads-grouped-by-allele), which uses the copy
   count as one of its sites.
 - **The bracket above the array names its unit and the reference's count**, such
-  as `(CTG)x8 in the reference`.
+  as `(CTG)x8 in the reference`, in a colour the genome view repeats as a band
+  over the array.
 - **The column width starts at the width that fits the alignment in about
   3,000px**, between 1 and 10px, so most of a long array is on screen.
 
@@ -63,8 +64,8 @@ ploidy, so a homozygote and a haploid locus each give one number.
 
 FMR1 is the strongest check. It is on the X, and the layout has no input saying
 which chromosome a locus is on, yet each male's band shows one allele and the
-mother's shows two, and the son's allele is one of hers. [Open this one
-live][tview-demo-fmr1].
+mother's shows two, and the son's allele is one of hers: his `32 copies` has the
+colour of her `32 copies`. [Open this one live][tview-demo-fmr1].
 
 A band takes its name from the `sample` given for its track in the view's
 `init`, or else from the track.

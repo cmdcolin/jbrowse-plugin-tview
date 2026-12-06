@@ -7,6 +7,7 @@ import { assembleLocString } from '@jbrowse/core/util'
 import { planModifications } from '../modifications'
 import {
   planHighlights,
+  planLandmarks,
   planRowData,
   planTviewMsa,
   renderRows,
@@ -51,6 +52,8 @@ export interface TviewPlanResult {
   rowData: RowDataInput
   /** a bracket over each insertion site and each array block */
   highlights: Highlight[]
+  /** where the genome view marks each coloured bracket's event */
+  landmarks: { refName: string; start: number; end: number; color: string }[]
   columnCount: number
   cellCount: number
   region: { refName: string; start: number; end: number }
@@ -206,9 +209,10 @@ export default class TviewGetPlan extends RpcMethodType<'TviewGetPlan'> {
       cellCount: plan.cellCount,
       rowData: planRowData(plan),
       highlights: planHighlights(plan),
+      landmarks: planLandmarks(plan),
       region: plan.region,
       hasSubject: plan.subject !== undefined,
-      hasClusters: plan.clusters.size > 0,
+      hasClusters: plan.alleles.size > 0,
       samples: plan.samples,
     }
 

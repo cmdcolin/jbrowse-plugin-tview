@@ -33,6 +33,9 @@ The view's own menu (the hamburger on its title bar) changes what it shows:
   the genome view is showing now, with the same limits as the track menu.
 - **Zoom to base level on click?** switches a click on a column between centring
   the genome view there and zooming it to that base.
+- **Mark insertions and repeats in the genome view** turns off the coloured
+  bands the genome view draws where the tview has a coloured
+  [bracket](insertions.md#brackets).
 - **Base modifications** appears when the reads have calls (see
   [below](#base-modifications)).
 

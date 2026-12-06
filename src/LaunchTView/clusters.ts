@@ -28,7 +28,11 @@ interface Site {
   bp: number
   pos: number
   states: Map<string, 0 | 1>
+  /** what the reads in one state have here, in a few words */
+  describe: (state: 0 | 1, members: string[]) => string
 }
+
+export const REFERENCE_ALLELE = 'reference'
 
 interface Group {
   counts: [number, number][]
@@ -91,7 +95,12 @@ function insertionSites(reads: ReadLayout[], skip: (pos: number) => boolean) {
         states.set(read.name, 2 * length >= typical ? 1 : 0)
       }
     }
-    return { bp: typical, pos, states }
+    return {
+      bp: typical,
+      pos,
+      states,
+      describe: state => (state === 1 ? `+${typical}bp` : REFERENCE_ALLELE),
+    }
   })
 }
 
@@ -134,7 +143,17 @@ function baseSites(
             states.set(read.name, char === alt ? 1 : 0)
           }
         }
-        sites.push({ bp: 1, pos, states })
+        sites.push({
+          bp: 1,
+          pos,
+          states,
+          describe: state =>
+            state === 0
+              ? REFERENCE_ALLELE
+              : alt === SPANNED_GAP
+                ? `deletion at ${(pos + 1).toLocaleString('en-US')}`
+                : `${alt} at ${(pos + 1).toLocaleString('en-US')}`,
+        })
       }
     }
   }
@@ -145,8 +164,22 @@ function baseSites(
  * A site per boundary between two copy counts the sample's reads call as
  * alleles, each read above or below the midpoint between them
  */
-function arraySites(reads: ReadLayout[], arrays: ArrayBlock[]) {
+function arraySites(
+  reads: ReadLayout[],
+  arrays: ArrayBlock[],
+  reference: ReadLayout | undefined,
+) {
   return arrays.flatMap(array => {
+    const referenceCopies = reference && array.copiesByName.get(reference.name)
+    const describe = (_state: 0 | 1, members: string[]) => {
+      const copies = commonestLength(
+        members.flatMap(name => {
+          const c = array.copiesByName.get(name)
+          return c === undefined ? [] : [c]
+        }),
+      )
+      return copies === referenceCopies ? REFERENCE_ALLELE : `${copies} copies`
+    }
     const copies = reads.flatMap(read => {
       const c = array.copiesByName.get(read.name)
       return c === undefined ? [] : [c]
@@ -161,7 +194,12 @@ function arraySites(reads: ReadLayout[], arrays: ArrayBlock[]) {
           states.set(read.name, 2 * c > lower + upper ? 1 : 0)
         }
       }
-      return { bp: (upper - lower) * array.period, pos: array.start, states }
+      return {
+        bp: (upper - lower) * array.period,
+        pos: array.start,
+        states,
+        describe,
+      }
     })
   })
 }
@@ -225,7 +263,8 @@ function compareGroups(a: Group, b: Group) {
     : mode(a.counts[differing]!) - mode(b.counts[differing]!)
 }
 
-function clusterSample(
+/** the sites enough of `reads` span and disagree at, heaviest first */
+function variantSites(
   reads: ReadLayout[],
   reference: ReadLayout | undefined,
   arrays: ArrayBlock[],
@@ -235,8 +274,8 @@ function clusterSample(
     pos < window.start ||
     pos >= window.end ||
     arrays.some(array => pos >= array.start && pos <= array.end)
-  const sites = [
-    ...arraySites(reads, arrays),
+  return [
+    ...arraySites(reads, arrays, reference),
     ...insertionSites(reads, skip),
     ...baseSites(reads, reference, skip, window),
   ]
@@ -246,6 +285,15 @@ function clusterSample(
         isInformative(site.states),
     )
     .sort((a, b) => b.bp - a.bp || a.pos - b.pos)
+}
+
+function clusterSample(
+  reads: ReadLayout[],
+  reference: ReadLayout | undefined,
+  arrays: ArrayBlock[],
+  window: { start: number; end: number },
+) {
+  const sites = variantSites(reads, reference, arrays, window)
   const weights = sites.map(site => 1 + Math.log2(site.bp))
   const vectors = new Map(
     reads.map(read => [
@@ -293,17 +341,35 @@ function clusterSample(
     return ret.filter(group => group.members.length > 0)
   }
   const groups = regroup(regroup(seeds.filter(big)).filter(big))
-  return groups.length > 1 ? groups.sort(compareGroups) : []
+  const sorted = groups.length > 1 ? groups.sort(compareGroups) : []
+  const telling = sites.findIndex((_, i) =>
+    sorted.some(group => alleleAt(group, i) !== alleleAt(sorted[0]!, i)),
+  )
+  return sorted.map(group => ({
+    members: group.members,
+    allele:
+      telling === -1
+        ? undefined
+        : sites[telling]!.describe(alleleAt(group, telling), group.members),
+  }))
+}
+
+/** the state most of a group's reads have at a site */
+function alleleAt(group: Group, site: number) {
+  const [ref, alt] = group.counts[site]!
+  return alt > ref ? 1 : 0
 }
 
 const groupLabel = (index: number) => String.fromCharCode(65 + (index % 26))
 
 /**
- * Each read's group within its sample by row name, `A` the first. A sample
- * whose reads agree has no groups, and a read spanning none of its sample's
- * sites is in none.
+ * Each read's group within its sample by row name, `A` the first, and what the
+ * group has at the heaviest site its sample's groups differ at. A sample whose
+ * reads agree has no groups, and is named for what most of them have at the
+ * heaviest site the samples together differ at. A read spanning none of its
+ * sample's sites is in no group.
  */
-export function clusterReads(
+export function clusterAlleles(
   reads: ReadLayout[],
   arrays: ArrayBlock[],
   window: { start: number; end: number },
@@ -318,15 +384,46 @@ export function clusterReads(
       bySample.set(read.sample, sampleReads)
     }
   }
-  const ret = new Map<string, string>()
+  const clusters = new Map<string, string>()
+  const alleles = new Map<string, string>()
+  const [shared] =
+    bySample.size > 1
+      ? variantSites(
+          reads.filter(read => read !== reference),
+          reference,
+          arrays,
+          window,
+        )
+      : []
   for (const sampleReads of bySample.values()) {
-    clusterSample(sampleReads, reference, arrays, window).forEach(
-      (group, i) => {
-        for (const name of group.members) {
-          ret.set(name, groupLabel(i))
+    const groups = clusterSample(sampleReads, reference, arrays, window)
+    groups.forEach((group, i) => {
+      for (const name of group.members) {
+        clusters.set(name, groupLabel(i))
+        if (group.allele !== undefined) {
+          alleles.set(name, group.allele)
         }
-      },
-    )
+      }
+    })
+    if (groups.length === 0 && shared) {
+      const members = sampleReads
+        .map(read => read.name)
+        .filter(name => shared.states.has(name))
+      const alt = members.filter(name => shared.states.get(name) === 1).length
+      const allele = shared.describe(2 * alt > members.length ? 1 : 0, members)
+      for (const name of members) {
+        alleles.set(name, allele)
+      }
+    }
   }
-  return ret
+  return { clusters, alleles }
+}
+
+export function clusterReads(
+  reads: ReadLayout[],
+  arrays: ArrayBlock[],
+  window: { start: number; end: number },
+  referenceName?: string,
+) {
+  return clusterAlleles(reads, arrays, window, referenceName).clusters
 }

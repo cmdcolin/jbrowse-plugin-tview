@@ -5,7 +5,7 @@ import {
   normalizeInsertions,
   reanchorInsertions,
 } from './alleles'
-import { clusterReads } from './clusters'
+import { clusterAlleles } from './clusters'
 import {
   ABSENT,
   SPANNED_GAP,
@@ -279,6 +279,8 @@ export interface TviewPlan {
   samples: string[]
   /** each read's allele group within its sample, by row name */
   clusters: Map<string, string>
+  /** what each grouped read's group has, by row name */
+  alleles: Map<string, string>
 }
 
 /** Widest spread of allele lengths, i.e. the array the reads disagree most about. */
@@ -385,7 +387,7 @@ export function planTviewMsa({
     arrays,
     subject,
     referenceName,
-    clusters: clusterReads(aligned, arrays, { start, end }, referenceName),
+    ...clusterAlleles(aligned, arrays, { start, end }, referenceName),
     samples: [
       ...new Set(
         features.map((_, i) => sampleOf?.(i)).filter(s => s !== undefined),
@@ -407,6 +409,43 @@ export function renderTviewMsa(plan: TviewPlan) {
 }
 
 /**
+ * A heading for each named allele of each sample, such as `+50bp, 22 reads`,
+ * keyed by the row the view draws first in the group: the one with the most
+ * copies at the subject array, and the earliest of those.
+ */
+function alleleHeadings(
+  reads: ReadLayout[],
+  clusters: Map<string, string>,
+  alleles: Map<string, string>,
+  subject: ArrayBlock | undefined,
+) {
+  const groups = new Map<string, { first: string; copies: number; n: number }>()
+  for (const { name, sample } of reads) {
+    if (alleles.has(name)) {
+      const key = `${sample}\n${clusters.get(name) ?? ''}`
+      const copies = subject?.copiesByName.get(name) ?? 0
+      const group = groups.get(key)
+      groups.set(
+        key,
+        group
+          ? {
+              first: copies > group.copies ? name : group.first,
+              copies: Math.max(copies, group.copies),
+              n: group.n + 1,
+            }
+          : { first: name, copies, n: 1 },
+      )
+    }
+  }
+  return new Map(
+    [...groups.values()].map(({ first, n }) => [
+      first,
+      `${alleles.get(first)}, ${n} reads`,
+    ]),
+  )
+}
+
+/**
  * What each row is, keyed by its name: the sample it came from, its allele
  * group within the sample and, where there is a subject array, the copies it
  * carries there and their length in bp.
@@ -415,17 +454,23 @@ export function planRowData({
   reads,
   subject,
   clusters,
+  alleles,
 }: TviewPlan): RowDataInput {
+  const headings = alleleHeadings(reads, clusters, alleles, subject)
   return Object.fromEntries(
     reads.map(({ name, sample }) => {
       const copies = subject?.copiesByName.get(name)
       const alleleBp = subject?.lengthByName.get(name)
       const cluster = clusters.get(name)
+      const allele = alleles.get(name)
+      const alleleHeading = headings.get(name)
       return [
         name,
         {
           ...(sample === undefined ? {} : { sample }),
           ...(cluster === undefined ? {} : { cluster }),
+          ...(allele === undefined ? {} : { allele }),
+          ...(alleleHeading === undefined ? {} : { alleleHeading }),
           ...(copies === undefined ? {} : { copies }),
           ...(alleleBp === undefined ? {} : { alleleBp }),
         },
@@ -448,16 +493,23 @@ function commonest(values: number[]) {
 // inserted sequence are marked.
 const MAX_INSERTION_BRACKETS = 100
 
-/**
- * A bracket over the runs of columns that are not one reference base: the
- * insertion sites, and each array block. Columns are the file's, 1-based.
- */
-export function planHighlights({
-  reads,
-  layout,
-  region,
-  referenceName,
-}: TviewPlan): Highlight[] {
+// An event enough reads share is marked in one colour over its columns here
+// and over its position in the genome view.
+const LANDMARK_COLORS = ['#e69f00', '#56b4e9', '#009e73', '#cc79a7']
+const MIN_LANDMARK_FRACTION = 0.15
+const MIN_LANDMARK_READS = 2
+
+/** a bracket, and where on the reference its event is */
+interface Bracket {
+  start: number
+  end: number
+  label: string
+  genome: { start: number; end: number }
+  /** inserted bases the event accounts for, which ranks it; 0 for none */
+  weight: number
+}
+
+function planBrackets({ reads, layout, region, referenceName }: TviewPlan) {
   const { start, offsets, insWidths, arrays } = layout
   const n = (x: number) => x.toLocaleString('en-US')
   const column = (pos: number) => offsets[pos - start]! + 1
@@ -475,12 +527,21 @@ export function planHighlights({
     .filter(([, width]) => width > 0)
     .sort((a, b) => insertedBases(b[0]) - insertedBases(a[0]) || a[0] - b[0])
     .slice(0, MAX_INSERTION_BRACKETS)
-    .map(([pos, width]) => ({
-      start: column(pos),
-      end: column(pos) + width - 1,
-      label: `+${commonest(lengthsAt.get(pos) ?? [width])}bp after ${region.refName}:${n(pos)}`,
-    }))
-  const blocks = arrays.map(array => {
+    .map(([pos, width]): Bracket => {
+      const sharers = lengthsAt.get(pos)?.length ?? 0
+      return {
+        start: column(pos),
+        end: column(pos) + width - 1,
+        label: `+${commonest(lengthsAt.get(pos) ?? [width])}bp after ${region.refName}:${n(pos)}`,
+        genome: { start: pos, end: pos },
+        weight:
+          sharers >= MIN_LANDMARK_READS &&
+          sharers >= MIN_LANDMARK_FRACTION * reads.length
+            ? insertedBases(pos)
+            : 0,
+      }
+    })
+  const blocks = arrays.map((array): Bracket => {
     const copies = referenceName
       ? array.copiesByName.get(referenceName)
       : undefined
@@ -491,11 +552,44 @@ export function planHighlights({
         copies === undefined
           ? `(${array.unit})n`
           : `(${array.unit})x${copies} in the reference`,
+      genome: { start: array.start, end: array.end },
+      weight: Infinity,
     }
   })
-  return [...insertions, ...blocks]
+  const brackets = [...insertions, ...blocks]
+  const colors = new Map(
+    brackets
+      .filter(bracket => bracket.weight > 0)
+      .sort((a, b) => b.weight - a.weight || a.start - b.start)
+      .slice(0, LANDMARK_COLORS.length)
+      .map((bracket, i) => [bracket, LANDMARK_COLORS[i]!]),
+  )
+  return brackets
     .sort((a, b) => a.start - b.start)
-    .map((h): Highlight => ({ ...h, mark: 'bracket' }))
+    .map(bracket => ({ ...bracket, color: colors.get(bracket) }))
+}
+
+/**
+ * A bracket over the runs of columns that are not one reference base: the
+ * insertion sites, and each array block. Columns are the file's, 1-based.
+ */
+export function planHighlights(plan: TviewPlan): Highlight[] {
+  return planBrackets(plan).map(({ start, end, label, color }) => ({
+    start,
+    end,
+    label,
+    mark: 'bracket',
+    ...(color === undefined ? {} : { color }),
+  }))
+}
+
+/** where on the reference each coloured bracket's event is, in its colour */
+export function planLandmarks(plan: TviewPlan) {
+  return planBrackets(plan).flatMap(({ genome, color }) =>
+    color === undefined
+      ? []
+      : [{ refName: plan.region.refName, ...genome, color }],
+  )
 }
 
 export function buildTviewMsa(args: PlanArgs) {

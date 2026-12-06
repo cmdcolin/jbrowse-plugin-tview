@@ -44,10 +44,19 @@ are always kept.
 
 ## Reads grouped by allele
 
-Within each sample's band, reads that share alleles are grouped, and a coloured
-strip beside the read names marks each group. In the Alu window, HG002's 22
-reads with the insertion form one group above the 23 without it, and each group
-matches one of the haplotypes GIAB's phasing tags the reads with.
+Within each sample's band, reads that share alleles are grouped. Each group is
+named for what its reads have, with a heading on its first row such as
+`+283bp, 22 reads`, and a strip beside the read names in the allele's colour.
+The group that matches the reference is named `reference` and is grey. In the
+Alu window, HG002's 22 reads with the insertion form one group above the 23
+without it, and each group matches one of the haplotypes GIAB's phasing tags the
+reads with.
+
+A group's name comes from the heaviest site its sample's groups differ at:
+`+50bp` at an insertion, `21 copies` at a tandem array, or a base or a deletion
+with its position. A sample whose reads agree is not split, and is named for
+what most of its reads have where the samples differ: the mother's band at the
+Alu is headed `reference, 31 reads`.
 
 - A site is a position in the window where at least a quarter of the sample's
   reads, and at least two, differ from the rest: a base, a deletion, or an
@@ -74,6 +83,11 @@ labelled with its size and the reference base it follows, such as
 insert: HG002's reads have 280 to 287bp of the Alu above, and the bracket over
 its 294 columns reads `+283bp`.
 
+- An insertion that at least 15% of the rows have, and every tandem array, has
+  its bracket in a colour, and the genome view has a band of that colour over
+  the same position. Up to four are coloured, tandem arrays first and then the
+  insertions with the most inserted sequence. **Mark insertions and repeats in
+  the genome view** in the view's menu turns the bands off.
 - In a noisy window, only the 100 sites with the most inserted sequence get a
   bracket.
 - A one-column bracket is drawn as a triangle, and where brackets crowd, some

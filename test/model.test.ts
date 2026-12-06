@@ -123,7 +123,7 @@ describe('a view from a bare init', () => {
   it('draws a strip for the allele groups when the reads split into some', async () => {
     fetchPlan.mockResolvedValue(handBuilt({ hasClusters: true }))
     const model = await loaded()
-    expect(model.rowPanels.map(p => p.mark)).toEqual(['rect', 'bar', 'text'])
+    expect(model.rowPanels.map(p => p.mark)).toEqual(['rect', 'text', 'bar', 'text'])
   })
 
   it('reads every row against the reference, in DNA colours', async () => {

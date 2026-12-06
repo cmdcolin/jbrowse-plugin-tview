@@ -447,6 +447,7 @@ describe('planTviewMsa on a reference tandem array', () => {
         end: column + plan.subject!.width - 1,
         label: '(CAG)x10 in the reference',
         mark: 'bracket',
+        color: '#e69f00',
       },
     ])
   })
