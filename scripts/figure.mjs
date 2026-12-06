@@ -1,6 +1,6 @@
 // Regenerates the figures in img/ that come from the fixtures in public/.
 //   pnpm figure                   all of them
-//   pnpm figure modifications     just the named ones
+//   pnpm figure modifications-bases   just the named ones
 //
 // The figures are defined in lib/figures.mjs and taken by lib/capture.mjs,
 // which starts its own dev server on FIGURE_PORT (9000 by default).

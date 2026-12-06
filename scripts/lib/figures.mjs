@@ -39,6 +39,17 @@ function giab(figure) {
   }
 }
 
+// read base by base under the pileup of the same reads: an inserted base is
+// drawn as itself, where the default is a dot for one the other reads share
+const LETTERS = {
+  colWidth: 10,
+  rowHeight: 10,
+  view: { treeAreaWidth: 120, consensusInGaps: false },
+  genomeTrackHeight: 260,
+  hideGenomeHeader: true,
+  from: 'lgv',
+}
+
 // Windows are the array plus a short flank: a row has to span the array end to
 // end to be counted, so the flank only has to show it sitting in ordinary
 // sequence.
@@ -80,14 +91,12 @@ export const REPEAT_FIGURES = [
     // read as a ladder of two steps at any size
     name: 'atxn3-hg004',
     label: 'ATXN3, HG004',
-    blurb: 'the mother alone, a CTG ladder of two steps',
+    blurb: 'the mother alone: 8 copies in half the reads, 21 in the rest',
     out: 'img/repeat-atxn3-hg004.png',
-    loc: 'chr14:92,537,320..92,537,420',
+    loc: 'chr14:92,537,335..92,537,400',
     refName: '14',
     tracks: ['HG004'],
-    colWidth: 7,
-    rowHeight: 8,
-    from: 'tview',
+    ...LETTERS,
   },
   {
     name: 'abca7',
@@ -138,56 +147,44 @@ export const INSERTION_FIGURES = [
     rowHeight: 5,
     from: 'tview',
   },
+  {
+    // 50bp that repeat the reference bases after them, which the GIAB HG002 SV
+    // benchmark (v0.6) calls heterozygous at 1:18,094,810; short enough to
+    // read every inserted base at a width that fits a page
+    name: 'ins50',
+    label: 'chr1 50bp insertion, HG002',
+    out: 'img/insertion-50bp.png',
+    blurb:
+      'a 50bp insertion in about half the reads, every inserted base drawn',
+    loc: 'chr1:18,094,785..18,094,850',
+    refName: '1',
+    tracks: ['HG002'],
+    ...LETTERS,
+  },
 ].map(giab)
 
 /** every figure of the GIAB trio, each of which is also a live demo */
 export const FIGURES = [...INSERTION_FIGURES, ...REPEAT_FIGURES]
 
 // Nanopore reads with 5mC calls, one of them on a base a read inserted after
-// 20:13,243; the flank on the right is what the legend covers. The two figures
-// differ only in what the cells are coloured by.
-const MODIFICATIONS = {
-  config: '../public/config.json',
-  assembly: 'hg38_clip',
-  loc: '20:13,226..13,275',
-  tracks: ['methylation_clip'],
-  colWidth: 16,
-  rowHeight: 15,
-  minRowsPerColumn: 1,
-  from: 'tview',
-}
-
+// 20:13,243; the flank on the right is what the legend covers.
 /**
  * The figures `pnpm figure` takes from the fixtures in `public/`, which need no
  * network. Every column is kept, since these are about what one read does.
  */
 export const LOCAL_FIGURES = [
   {
-    name: 'insertion',
-    out: 'img/tview-insertion.png',
+    name: 'modifications-bases',
+    out: 'img/tview-modifications-bases.png',
     config: '../public/config.json',
-    assembly: 'volvox',
-    // 19 reads carry a 1bp insertion at ctgA:15163
-    loc: 'ctgA:15,140..15,190',
-    tracks: ['volvox_bam'],
+    assembly: 'hg38_clip',
+    loc: '20:13,226..13,275',
+    tracks: ['methylation_clip'],
     colWidth: 16,
     rowHeight: 15,
     minRowsPerColumn: 1,
+    view: { treeAreaWidth: 220 },
+    hideGenomeHeader: true,
     from: 'tview',
   },
-  {
-    ...MODIFICATIONS,
-    name: 'modifications',
-    out: 'img/tview-modifications.png',
-    view: {
-      treeAreaWidth: 220,
-      residues: { encoding: { fill: {} } },
-    },
-  },
-  {
-    ...MODIFICATIONS,
-    name: 'modifications-bases',
-    out: 'img/tview-modifications-bases.png',
-    view: { treeAreaWidth: 220 },
-  },
-].map(figure => ({ hideGenomeHeader: true, from: 'lgv', ...figure }))
+]

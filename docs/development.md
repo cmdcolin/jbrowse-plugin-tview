@@ -57,6 +57,23 @@ it afterwards. For each figure it prints the rows, columns, hidden columns and
 brackets, and whether residue letters are drawn, and it warns when a repeat
 figure has no copy counts or has rows or columns that did not fit.
 
+The figures share these settings:
+
+- **Columns with a base in only one row are hidden**, which the view also does
+  for inserted columns once there are 20 rows. react-msaview's gap threshold is
+  set to the percentage that means one row for the number of rows, because a
+  column takes the same width whether 124 rows use it or one does.
+- **The label column is 220px** in the low-zoom figures and 120px in the
+  base-level ones, so long read names are cut in the middle or dropped. Without
+  the setting, the view fits the column to the widest name.
+- **The base-level figures set `consensusInGaps: false`**, so an inserted base
+  is drawn as its letter. The view's default draws a dot on purple for an
+  inserted base that matches the other reads.
+- **The window is sized to the alignment.** A JBrowse view taller than its
+  window cuts off its last rows with no indication, and the last rows are the
+  last band, a whole sample. `pnpm figures:giab` grows the window to the content
+  and warns when it cannot.
+
 ## Measuring repeats
 
 `pnpm report:repeats` fetches reads from GIAB and reference bases from UCSC, and
@@ -66,6 +83,13 @@ inheritance across the trio, one allele on the X in the males, and published
 allele ranges. The loci and samples are defined in `scripts/lib/giabTrio.mjs`,
 which the figures also use, so a figure and the numbers beside it are of the
 same window.
+
+`pnpm readme:repeats` writes every measured number in
+[Tandem repeats](tandem-repeats.md), and `pnpm readme:repeats --check` fails
+when they differ from a fresh measurement. The `Measurements` workflow runs that
+check weekly and whenever the plan builder changes. It is left out of
+Integration and `preversion`, so a GIAB outage does not block a commit or a
+release.
 
 The report also takes other files and loci, and `--figure` takes a screenshot
 with the figure harness:

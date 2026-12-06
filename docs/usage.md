@@ -19,6 +19,9 @@ region, it shows why in place of the alignment, with a retry button where
 retrying can help. Besides the 20,000bp limit, an alignment is refused past 25
 million cells (rows times columns), since every read is a full-width row.
 
+The view draws what each read's CIGAR aligns. Soft-clipped bases are left out,
+so a read whose insertion or deletion the aligner clipped ends at the clip.
+
 ## The view's menu
 
 The view's own menu (the hamburger on its title bar) changes what it shows:
@@ -84,6 +87,10 @@ trackIds". A track is a trackId or `{ trackId, sample }`, where `sample` names
 its band. Every other key is passed to the view as is, such as
 `connectedViewId`, `colWidth` or `rowHeight`, and the view is titled with its
 locus unless `displayName` says otherwise.
+
+`consensusInGaps: false` draws every inserted base as its letter, as in the
+figures in the README. By default an inserted base that matches the other reads
+in its column is a dot on purple.
 
 In both forms the view loads the alignment itself. A saved session stores `init`
 and never the alignment, so a restored session rebuilds the alignment from

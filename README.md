@@ -2,96 +2,47 @@
 
 A `samtools tview` style view for JBrowse 2. It loads BAM/CRAM reads into
 [react-msaview](https://github.com/GMOD/react-msaview) as a multiple alignment,
-so a non-reference insertion gets columns of its own instead of a marker, and
-the reads with it are aligned to each other base by base.
+so the bases a read inserts get columns of their own, and the reads that have
+them are aligned to each other base by base.
 
-## Gallery
+Each figure below is JBrowse's pileup of some reads, and under it a tview of the
+same reads. The reads are PacBio HiFi from the GIAB Ashkenazi trio.
 
-Each picture opens full size. The ones of the GIAB trio have a live demo link.
+## A repeat expansion
 
-<table>
-<tr>
-<td width="50%" valign="top">
+![The ATXN3 CTG repeat in HG004. Above, a JBrowse pileup where half the reads have a purple box labelled 24 to 40 at one of two positions. Below, a tview of the same reads with the repeat laid out a copy per block and a copy count beside each row: 21 in the top rows, whose 13 extra CTG copies are drawn as letters, and 8 in the rest](img/repeat-atxn3-hg004.png)
 
-<a href="img/insertion-alu.png"><img src="img/insertion-alu.png" width="380" alt="An Alu insertion in HG002, as a JBrowse pileup above and a tview below"></a>
+The pileup draws an expansion as a box with a length, anchored wherever the
+aligner put it. The tview lays the repeat out a copy per block and counts the
+copies in each read: 21 on one allele of ATXN3 in HG004, and the reference's 8
+on the other. [Open it live][tview-demo-atxn3-hg004].
 
-An Alu insertion in HG002: a box per read in the pileup, 294 aligned columns in
-the tview. [Live demo][tview-demo-alu]
+## An insertion
 
-</td>
-<td width="50%" valign="top">
+![A 50bp insertion in HG002 after chr1:18,094,810. Above, a JBrowse pileup with a purple box labelled 50 on about half the reads. Below, a tview where those reads sit together under a bracket labelled +50bp, their 50 inserted bases in columns and identical from read to read](img/insertion-50bp.png)
 
-<a href="img/insertion-alu-trio.png"><img src="img/insertion-alu-trio.png" width="380" alt="The same Alu insertion in the GIAB trio, one band per sample"></a>
+Where the pileup has a box labelled 50, the tview has the 50 bases. They spell
+the reference sequence that follows them, so this insertion is a tandem
+duplication. The reads with it are grouped above the reads without it. [Open it
+live][tview-demo-ins50].
 
-The NPHP4 Alu in a band per sample: the son and the father have it, the mother
-does not. [Live demo][tview-demo-alu-trio]
+## Several samples
 
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
+![A 283bp Alu insertion in NPHP4 in the GIAB trio, at 3px a base, in a band per sample. The inserted columns are filled in the top half of the son's band and of the father's, and empty in the mother's](img/insertion-alu-trio.png)
 
-<a href="img/tview-insertion.png"><img src="img/tview-insertion.png" width="380" alt="A 1bp insertion in the volvox test reads, with its bracket and residue letters"></a>
+Several files read into one alignment, in a band per sample. This 283bp Alu is
+in half of the son's reads and half of the father's, and in none of the
+mother's. [Open it live][tview-demo-alu-trio].
 
-A 1bp insertion up close: one bracketed column, and a dot for each base that
-matches the reference.
+## Also
 
-</td>
-<td width="50%" valign="top">
-
-<a href="img/repeat-atxn3-hg004.png"><img src="img/repeat-atxn3-hg004.png" width="380" alt="The ATXN3 CTG repeat in HG004, a block per copy, rows sorted by copy count"></a>
-
-ATXN3 in HG004, a block per CTG copy, rows sorted from 21 copies down to the
-reference's 8. [Live demo][tview-demo-atxn3-hg004]
-
-</td>
-</tr>
-<tr>
-<td colspan="2" valign="top">
-
-<a href="img/repeat-abca7-vntr.png"><img src="img/repeat-abca7-vntr.png" width="780" alt="The ABCA7 VNTR in HG003, a block per 25bp copy, with each row's copy count as a bar and a number"></a>
-
-The ABCA7 VNTR in HG003, a block per 25bp copy, rows sorted from 134 copies
-down, each with its count as a bar and a number. [Live demo][tview-demo-abca7]
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-<a href="img/tview-modifications-bases.png"><img src="img/tview-modifications-bases.png" width="380" alt="Nanopore reads with 5mC calls, each called base filled from blue at 0% to red at 100%, over the base colours"></a>
-
-5mC calls over base colours: each called base filled from blue (0%) to red
-(100%).
-
-</td>
-<td width="50%" valign="top">
-
-<a href="img/tview-modifications.png"><img src="img/tview-modifications.png" width="380" alt="The same reads with only the called bases filled"></a>
-
-The 5mC calls without base colours, one of them in an inserted column.
-
-</td>
-</tr>
-</table>
-
-## Features
-
-- The reference is the top row and stays pinned above the alignment; a base that
-  matches it draws as a dot, so the colours in a row are where its read differs
-- Inserted sequences at a site are aligned to each other, left-normalized, and
-  merged with near-duplicate sites, under a bracket labelled with their size
-- Where the copies of an insertion agree they draw as one purple band, so only
-  the bases where a read differs keep a colour
-- Tandem repeats are laid out a copy per block, each row's copy count drawn
-  beside it, with rows sorted into a ladder of alleles
-- Several BAM/CRAM files read into one alignment, in a band per sample
-- Each sample's reads grouped by the alleles they share, so the reads with an
-  insertion sit together above the reads without it
-- Base modification calls from MM/ML tags drawn on their bases, inserted ones
-  included
-- Linked to the genome view it came from: hovering or clicking a column moves
-  the genome view there, and the ruler numbers columns in genome coordinates
+- [Base modification calls](docs/usage.md#base-modifications) from MM/ML tags
+  are drawn on their bases, inserted ones included
+- Hovering or clicking a column moves the genome view there, and the ruler
+  numbers the columns in genome coordinates
+- The copy counts are
+  [checked against the GIAB trio](docs/tandem-repeats.md#copy-counts-in-the-giab-trio)
+  at seven loci, where every locus with variation is Mendelian
 
 ## Use it
 
@@ -106,11 +57,12 @@ build.
 
 ## Documentation
 
-- [Live demos](docs/demos.md): the GIAB trio at an Alu and five repeat loci
+- [Live demos](docs/demos.md): the GIAB trio at two insertions and four repeat
+  loci
 - [Using the view](docs/usage.md): launching, the menu, sessions, base
-  modifications
-- [Insertions](docs/insertions.md): how inserted sequences are aligned and
-  bracketed
+  modifications, limits
+- [Insertions](docs/insertions.md): how inserted sequences are aligned, grouped
+  and bracketed
 - [Tandem repeats](docs/tandem-repeats.md): the copy-per-block layout, and copy
   counts measured in the GIAB trio
 - [Development](docs/development.md): building, figures, demos, measurements
@@ -121,6 +73,8 @@ build.
   https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22alu%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr1%3A5%2C934%2C190..5%2C934%2C390%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A160%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22alu%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr1%3A5%2C934%2C190..5%2C934%2C390%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22sample%22%3A%22HG002_son%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A8%2C%22treeAreaWidth%22%3A220%7D%5D%7D
 [tview-demo-alu-trio]:
   https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22alu-trio%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr1%3A5%2C934%2C190..5%2C934%2C390%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22alu-trio%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr1%3A5%2C934%2C190..5%2C934%2C390%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22sample%22%3A%22HG002_son%22%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22sample%22%3A%22HG003_father%22%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22sample%22%3A%22HG004_mother%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A3%2C%22rowHeight%22%3A5%2C%22treeAreaWidth%22%3A220%7D%5D%7D
+[tview-demo-ins50]:
+  https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22ins50%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr1%3A18%2C094%2C785..18%2C094%2C850%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A260%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22ins50%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr1%3A18%2C094%2C785..18%2C094%2C850%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22sample%22%3A%22HG002_son%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A10%2C%22rowHeight%22%3A10%2C%22treeAreaWidth%22%3A120%2C%22consensusInGaps%22%3Afalse%7D%5D%7D
 [tview-demo-fmr1]:
   https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22fmr1%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chrX%3A146%2C993%2C530..146%2C993%2C670%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22fmr1%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chrX%3A146%2C993%2C530..146%2C993%2C670%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22sample%22%3A%22HG002_son%22%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22sample%22%3A%22HG003_father%22%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22sample%22%3A%22HG004_mother%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A6%2C%22rowHeight%22%3A8%2C%22treeAreaWidth%22%3A220%7D%5D%7D
 [tview-demo-htt]:
@@ -128,7 +82,7 @@ build.
 [tview-demo-atxn3]:
   https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22atxn3%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C320..92%2C537%2C420%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22atxn3%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C320..92%2C537%2C420%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG002%22%2C%22sample%22%3A%22HG002_son%22%7D%2C%7B%22trackId%22%3A%22HG003%22%2C%22sample%22%3A%22HG003_father%22%7D%2C%7B%22trackId%22%3A%22HG004%22%2C%22sample%22%3A%22HG004_mother%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A7%2C%22rowHeight%22%3A8%2C%22treeAreaWidth%22%3A220%7D%5D%7D
 [tview-demo-atxn3-hg004]:
-  https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22atxn3-hg004%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C320..92%2C537%2C420%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG004%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22atxn3-hg004%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C320..92%2C537%2C420%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG004%22%2C%22sample%22%3A%22HG004_mother%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A7%2C%22rowHeight%22%3A8%2C%22treeAreaWidth%22%3A220%7D%5D%7D
+  https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22atxn3-hg004%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C335..92%2C537%2C400%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG004%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A260%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22atxn3-hg004%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr14%3A92%2C537%2C335..92%2C537%2C400%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG004%22%2C%22sample%22%3A%22HG004_mother%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A10%2C%22rowHeight%22%3A10%2C%22treeAreaWidth%22%3A120%2C%22consensusInGaps%22%3Afalse%7D%5D%7D
 [tview-demo-abca7]:
   https://jbrowse.org/code/jb2/main/index.html?config=/demos/tview/config.json&session=spec-%7B%22sessionName%22%3A%22abca7%22%2C%22views%22%3A%5B%7B%22id%22%3A%22lgv%22%2C%22type%22%3A%22LinearGenomeView%22%2C%22loc%22%3A%22chr19%3A1%2C049%2C460..1%2C050%2C000%22%2C%22assembly%22%3A%22hg19%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG003%22%2C%22displaySnapshot%22%3A%7B%22height%22%3A55%7D%7D%5D%7D%2C%7B%22id%22%3A%22tview%22%2C%22type%22%3A%22TView%22%2C%22displayName%22%3A%22abca7%22%2C%22assembly%22%3A%22hg19%22%2C%22loc%22%3A%22chr19%3A1%2C049%2C460..1%2C050%2C000%22%2C%22tracks%22%3A%5B%7B%22trackId%22%3A%22HG003%22%2C%22sample%22%3A%22HG003_father%22%7D%5D%2C%22connectedViewId%22%3A%22lgv%22%2C%22height%22%3A900%2C%22colWidth%22%3A1%2C%22rowHeight%22%3A16%7D%5D%7D
 
