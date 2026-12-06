@@ -11,9 +11,9 @@ const ALL = TRIO.map(t => t.id)
 
 /** the label each sample's band is drawn under */
 const SAMPLE_NAMES = {
-  HG002: 'HG002_son',
-  HG003: 'HG003_father',
-  HG004: 'HG004_mother',
+  HG002: 'HG002 (son)',
+  HG003: 'HG003 (father)',
+  HG004: 'HG004 (mother)',
 }
 
 /** `chrX:146,993,530..146,993,670` as the window a measurement takes */
@@ -42,6 +42,7 @@ function giab(figure) {
 // read base by base under the pileup of the same reads: an inserted base is
 // drawn as itself, where the default is a dot for one the other reads share
 const LETTERS = {
+  letters: true,
   colWidth: 10,
   rowHeight: 10,
   view: { treeAreaWidth: 120, consensusInGaps: false },
@@ -108,6 +109,7 @@ export const REPEAT_FIGURES = [
     refName: '19',
     tracks: ['HG003'],
     colWidth: 1,
+    width: 2000,
     // the `n` panel holds three digits only at this height or below
     rowHeight: 16,
     // sixteen rows leave room for the read names
@@ -180,6 +182,9 @@ export const LOCAL_FIGURES = [
     assembly: 'hg38_clip',
     loc: '20:13,226..13,275',
     tracks: ['methylation_clip'],
+    letters: true,
+    // the modification % scale has no other key on the figure
+    legend: true,
     colWidth: 16,
     rowHeight: 15,
     minRowsPerColumn: 1,

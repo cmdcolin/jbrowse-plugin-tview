@@ -63,9 +63,22 @@ The figures share these settings:
   for inserted columns once there are 20 rows. react-msaview's gap threshold is
   set to the percentage that means one row for the number of rows, because a
   column takes the same width whether 124 rows use it or one does.
-- **The label column is 220px** in the low-zoom figures and 120px in the
-  base-level ones, so long read names are cut in the middle or dropped. Without
-  the setting, the view fits the column to the widest name.
+- **A figure has none of the app's controls.** The harness hides JBrowse's menu
+  bar and view title bars, the genome view's header, band chips, track labels
+  and zoom buttons, and the tview's toolbar, track labels and legend. A figure
+  whose legend is its only key, such as the modification % scale, sets
+  `legend: true`.
+- **Text is set at a 13px base** in Helvetica or Arial, through react-msaview's
+  text style: 10.4px for ticks and sample names, 13px for headings and bracket
+  labels. The app uses an 11px base.
+- **Figures are 1200px wide**, so a label is the same size in each once a page
+  scales them to its column, and the column width is fitted to that. The
+  base-level figures (`letters: true`) keep their column width so the letters
+  draw, and are as wide as their columns need. ABCA7 is 2000px.
+- **Read names are left out past 40 reads**, where cut to fit a column they are
+  unreadable; the sample bands carry the counts. In a smaller figure the label
+  column is 220px in the low-zoom figures and 120px in the base-level ones, so
+  long names are cut in the middle.
 - **The base-level figures set `consensusInGaps: false`**, so an inserted base
   is drawn as its letter. The view's default draws a dot on purple for an
   inserted base that matches the other reads.

@@ -47,6 +47,15 @@ const CONFIG_PORT = 9000
 
 const VIEWPORT = { width: 1400, height: 1100, deviceScaleFactor: 2 }
 
+// The CSS width every figure is taken at, so a label is the same size in each
+// once a page scales them to its column. A figure that reads base letters
+// keeps its column width and is as wide as its columns need.
+const FIGURE_WIDTH = 1200
+
+// Past this many reads a figure leaves the read names out: cut to fit a
+// column they are unreadable, and the sample bands carry the counts
+const READ_NAME_LIMIT = 40
+
 // Every figure is grown from VIEWPORT to whatever its alignment needs, and this
 // is where that stops. A figure past it is one to make narrower — fewer
 // columns, or a smaller colWidth — rather than one to render at any size.
@@ -265,40 +274,66 @@ async function capture(page, figure, { port, config }) {
 
   // the genome view's navigation bar is for whoever opens the link, and a
   // figure has no use for it
-  if (figure.hideGenomeHeader) {
+  if (figure.hideGenomeHeader ?? true) {
     await page.evaluate(() => {
       window.JBrowseSession.views.find(v => v.id === 'lgv').setHideHeader(true)
     })
   }
 
+  await page.addStyleTag({
+    content:
+      [
+        '[data-testid^="view-container-"] > :first-child',
+        '[data-testid^="band_chip_"]',
+        '[data-testid="lgv-mini-controls"]',
+        ...(figure.legend ? [] : ['[data-testid="annotation-legend"]']),
+      ].join(', ') + ' { display: none !important }',
+  })
+  await page.evaluate(legend => {
+    const { views } = window.JBrowseSession
+    views.find(v => v.id === 'lgv').setTrackLabels('hidden')
+    const tview = views.find(v => v.type === 'TView')
+    tview.setHideHeader(true)
+    tview.setLegendShown(legend)
+    tview.setTrackLabelsShown(false)
+    tview.setText({ family: 'Helvetica, Arial, sans-serif', size: 13 })
+  }, !!figure.legend)
+
   const minRows = figure.minRowsPerColumn ?? MIN_ROWS_PER_COLUMN
-  const report = await page.evaluate(minRows => {
-    const view = window.JBrowseSession.views.find(v => v.type === 'TView')
-    const rows = view.rowSequences.length
-    // A column is hidden once the rows with nothing in it reach this percent,
-    // so the percent that means "keep what minRows rows agree on" is a
-    // function of the row count. Rounded down to a tenth, which stays inside
-    // the band that rounds to the same row count and reads as a number on the
-    // toolbar rather than as sixteen decimal places. One row is worth
-    // 100/rows percent and the rounding gives up 0.1, so the two land on top
-    // of each other past a thousand rows — a figure that big wants the
-    // threshold set exactly, not a tenth.
-    if (minRows > 1) {
-      view.setAllowedGappyness(
-        Math.floor((1000 * (rows - minRows + 1)) / rows) / 10,
-      )
-    }
-    return {
-      rows,
-      columns: view.rowSequences[0]?.[1].length,
-      hidden: view.blanks.length,
-      brackets: (view.transientHighlights['tview-load'] ?? []).length,
-      copyPanels: view.rowPanels.length,
-      // react-msaview stops drawing residue letters below a cell size, and
-      // does it silently, so ask the view what it is drawing
-      showsLetters: view.showMsaLetters,
-    }
-  }, minRows)
+  const report = await page.evaluate(
+    ({ minRows, READ_NAME_LIMIT }) => {
+      const view = window.JBrowseSession.views.find(v => v.type === 'TView')
+      const rows = view.rowSequences.length
+      if (rows > READ_NAME_LIMIT) {
+        view.setLabelsShown(false)
+        view.setTreeAreaWidth(undefined)
+      }
+      // A column is hidden once the rows with nothing in it reach this percent,
+      // so the percent that means "keep what minRows rows agree on" is a
+      // function of the row count. Rounded down to a tenth, which stays inside
+      // the band that rounds to the same row count and reads as a number on the
+      // toolbar rather than as sixteen decimal places. One row is worth
+      // 100/rows percent and the rounding gives up 0.1, so the two land on top
+      // of each other past a thousand rows — a figure that big wants the
+      // threshold set exactly, not a tenth.
+      if (minRows > 1) {
+        view.setAllowedGappyness(
+          Math.floor((1000 * (rows - minRows + 1)) / rows) / 10,
+        )
+      }
+      return {
+        rows,
+        columns: view.rowSequences[0]?.[1].length,
+        hidden: view.blanks.length,
+        brackets: (view.transientHighlights['tview-load'] ?? []).length,
+        copyPanels: view.rowPanels.length,
+        // react-msaview stops drawing residue letters below a cell size, and
+        // does it silently, so ask the view what it is drawing
+        showsLetters: view.showMsaLetters,
+      }
+    },
+    { minRows, READ_NAME_LIMIT },
+  )
   console.log(
     `  ${report.rows} rows x ${report.columns} columns` +
       (minRows > 1
@@ -331,8 +366,18 @@ async function capture(page, figure, { port, config }) {
   })
   await page.setViewport({
     ...page.viewport(),
-    width: Math.min(MAX_VIEWPORT.width, Math.ceil(fit.width)),
+    width: figure.letters
+      ? Math.min(MAX_VIEWPORT.width, Math.ceil(fit.width))
+      : (figure.width ?? FIGURE_WIDTH),
   })
+  if (!figure.letters) {
+    await new Promise(r => setTimeout(r, 1000))
+    await page.evaluate(() => {
+      const view = window.JBrowseSession.views.find(v => v.type === 'TView')
+      const columns = view.rowSequences[0][1].length - view.blanks.length
+      view.setColWidth((view.msaAreaWidth - 20) / columns)
+    })
+  }
 
   // then the view to its rows, and the window to the view. A view taller than
   // the window drops its last rows, and they are the ones a figure of a trio
@@ -406,7 +451,7 @@ async function capture(page, figure, { port, config }) {
   fs.mkdirSync(path.dirname(figure.out), { recursive: true })
   await page.screenshot({
     path: figure.out,
-    clip: figure.from ? await clipFrom(page, figure.from) : undefined,
+    clip: await clipFrom(page, figure.from ?? 'lgv'),
     // the default for a clip resizes the page to take it, and the views redraw
     // empty while they lay themselves out again
     captureBeyondViewport: false,
