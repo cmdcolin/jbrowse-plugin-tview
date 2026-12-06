@@ -67,6 +67,8 @@ const LOAD_BRACKETS = 'tview-load'
 
 const ROW_HEIGHT = 12
 
+const TEXT_FAMILY = 'Helvetica, Arial, sans-serif'
+
 const MSA_DEFAULT_GAPPYNESS = 100
 
 /**
@@ -94,7 +96,7 @@ const DNA_RESIDUES: Residues = {
 function alleleStrip(alleleColors: [string, string][]): RowPanelSpec {
   return {
     mark: 'rect',
-    name: 'group',
+    name: '',
     width: 8,
     encoding: {
       color: {
@@ -104,7 +106,7 @@ function alleleStrip(alleleColors: [string, string][]): RowPanelSpec {
           domain: alleleColors.map(([allele]) => allele),
           range: alleleColors.map(([, color]) => color),
         },
-        legend: { title: 'allele' },
+        legend: { title: 'Allele' },
       },
     },
   }
@@ -112,21 +114,22 @@ function alleleStrip(alleleColors: [string, string][]): RowPanelSpec {
 
 const ALLELE_HEADINGS: RowPanelSpec = {
   mark: 'text',
-  name: 'allele',
-  width: 150,
+  name: 'Allele',
+  width: 'fit',
   encoding: { text: { field: 'alleleHeading' } },
 }
 
 const COPY_PANELS: RowPanelSpec[] = [
   {
     mark: 'bar',
-    name: 'copies',
+    name: 'Copies',
     width: 60,
     encoding: { x: { field: 'copies', scale: { domainMin: 0 } } },
   },
   {
     mark: 'text',
-    width: 40,
+    name: '',
+    width: 'fit',
     encoding: { text: { field: 'copies' } },
   },
 ]
@@ -163,6 +166,7 @@ export default function stateModelFactory() {
       MSAModelF({
         maxInlineSnapshotBytes: 0,
         defaults: {
+          text: { family: TEXT_FAMILY, size: 11 },
           colWidth: MAX_COL_WIDTH,
           rowHeight: ROW_HEIGHT,
           labels: { align: 'right' },
