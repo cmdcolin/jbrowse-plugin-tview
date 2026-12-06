@@ -19,8 +19,9 @@ the reference's 8 on the other. [Open this one live][tview-demo-atxn3-hg004].
   [allele group](insertions.md#reads-grouped-by-allele), which uses the copy
   count as one of its sites.
 - **The bracket above the array names its unit and the reference's count**, such
-  as `(CTG)x8 in the reference`, in a colour the genome view repeats as a band
-  over the array.
+  as `(CTG)x8 in the reference`. The columns past the reference's copies are
+  filled in a colour, and the genome view has a bar of that colour where the
+  reads have the expansion aligned ([Brackets](insertions.md#brackets)).
 - **The column width starts at the width that fits the alignment in about
   3,000px**, between 1 and 10px, so most of a long array is on screen.
 

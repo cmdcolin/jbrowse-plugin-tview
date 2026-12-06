@@ -85,12 +85,18 @@ its 294 columns reads `+283bp`.
 
 - An insertion that at least 15% of the rows have, and every tandem array, is
   filled across its columns in a colour, with its bracket in the same colour,
-  and the genome view has a band of that colour over the same position. The
-  colour is that of the allele named for the event, or dark blue where no allele
-  or more than one is, as at a repeat with three copy counts. Up to four of the
-  dark blue ones are drawn, tandem arrays first and then the insertions with the
-  most inserted sequence. **Mark insertions and repeats in the genome view** in
-  the view's menu turns the genome view's bands off.
+  and the genome view has a bar of that colour at the same position.
+- A tandem array some reads expand is filled only across the columns the
+  reference has no bases in, and the genome view's bar is at each position two
+  or more reads have the expansion aligned at, which is where the pileup draws
+  its boxes. An array no read expands is filled whole, and the genome view has a
+  band over it.
+- The colour is that of the allele named for the event, or dark blue where no
+  allele or more than one is, as at a repeat with three copy counts. Up to four
+  of the dark blue ones are drawn, tandem arrays first and then the insertions
+  with the most inserted sequence.
+- **Mark insertions and repeats in the genome view** in the view's menu turns
+  the genome view's bars off.
 - In a noisy window, only the 100 sites with the most inserted sequence get a
   bracket.
 - A one-column bracket is drawn as a triangle, and where brackets crowd, some

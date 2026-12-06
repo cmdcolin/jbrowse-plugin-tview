@@ -1,6 +1,7 @@
 import { alignInsertionSite } from './align'
 import {
   buildArrayBlocks,
+  flankWindows,
   mergeInsertionSites,
   normalizeInsertions,
   reanchorInsertions,
@@ -23,6 +24,7 @@ import { findReferenceArrays, mergeArrays } from './repeats'
 
 import type { ArrayBlock } from './alleles'
 import type { AlignmentFeature, ReadLayout } from './readLayout'
+import type { ReferenceArray } from './repeats'
 import type { Highlight, RowDataInput } from 'react-msaview'
 
 export type { AlignmentFeature, ReadLayout } from './readLayout'
@@ -288,6 +290,11 @@ export interface TviewPlan {
   alleles: Map<string, string>
   /** the event each allele is named for, by allele */
   alleleEvents: Map<string, string>
+  /**
+   * the positions the aligner put the insertions an array took over at, by the
+   * array's start, commonest first; an array no read expands has none
+   */
+  arrayAnchors: Map<number, number[]>
   /** the colour each allele is drawn in, by allele, in legend order */
   alleleColors: Map<string, string>
 }
@@ -367,6 +374,7 @@ export function planTviewMsa({
       })
     : normalized
   const arrays = buildArrayBlocks(anchored, intervals)
+  const arrayAnchors = expansionAnchors(parsed, intervals, start, end)
   const ownedByArray = new Set<number>()
   for (const array of arrays) {
     for (let pos = array.start; pos <= array.end; pos++) {
@@ -396,6 +404,7 @@ export function planTviewMsa({
     arrays,
     subject,
     referenceName,
+    arrayAnchors,
     ...clusterAlleles(aligned, arrays, { start, end }, referenceName),
     samples: [
       ...new Set(
@@ -403,6 +412,45 @@ export function planTviewMsa({
       ),
     ],
   }
+}
+
+/**
+ * For each array some read expands, the positions enough reads' expansions
+ * were aligned at: an insertion of a copy or more in or beside the array, as
+ * the file has it and before it is re-filed under the array.
+ */
+function expansionAnchors(
+  reads: ReadLayout[],
+  intervals: ReferenceArray[],
+  start: number,
+  end: number,
+) {
+  return new Map(
+    flankWindows(intervals).flatMap(({ array, from, to }) => {
+      const positions = reads.flatMap(read =>
+        [...read.insertions].flatMap(([pos, ins]) =>
+          pos >= Math.max(from, start) &&
+          pos <= Math.min(to, end) &&
+          ins.length >= array.period
+            ? [pos]
+            : [],
+        ),
+      )
+      const counts = new Map<number, number>()
+      for (const pos of positions) {
+        counts.set(pos, (counts.get(pos) ?? 0) + 1)
+      }
+      const shared = [...counts]
+        .filter(
+          ([, n]) =>
+            n >= MIN_LANDMARK_READS &&
+            n >= MIN_LANDMARK_FRACTION * positions.length,
+        )
+        .sort((a, b) => b[1] - a[1] || a[0] - b[0])
+        .map(([pos]) => pos)
+      return shared.length > 0 ? [[array.start, shared] as const] : []
+    }),
+  )
 }
 
 export function renderRows({ reads, layout }: TviewPlan) {
@@ -517,7 +565,9 @@ interface Bracket {
   start: number
   end: number
   label: string
-  genome: { start: number; end: number }
+  genome: { start: number; end: number }[]
+  /** the columns a colour fills, where they are not all of the bracket's */
+  fills?: { start: number; end: number }[]
   /** the event, as an allele named for it is keyed */
   at: string
   /** inserted bases the event accounts for, which ranks it; 0 for none */
@@ -529,6 +579,7 @@ function planBrackets({
   layout,
   region,
   referenceName,
+  arrayAnchors,
   alleleEvents,
   alleleColors,
 }: TviewPlan) {
@@ -555,7 +606,7 @@ function planBrackets({
         start: column(pos),
         end: column(pos) + width - 1,
         label: `+${commonest(lengthsAt.get(pos) ?? [width])}bp after ${region.refName}:${n(pos)}`,
-        genome: { start: pos, end: pos },
+        genome: [{ start: pos, end: pos }],
         at: insertionEvent(pos),
         weight:
           sharers >= MIN_LANDMARK_READS &&
@@ -568,6 +619,18 @@ function planBrackets({
     const copies = referenceName
       ? array.copiesByName.get(referenceName)
       : undefined
+    const anchors = arrayAnchors.get(array.start)
+    const referenceRow = referenceName
+      ? array.rowByName.get(referenceName)
+      : undefined
+    const expanded = [
+      ...(referenceRow?.matchAll(new RegExp(`${SPANNED_GAP}+`, 'g')) ?? []),
+    ]
+      .filter(run => run[0].length >= array.period)
+      .map(run => ({
+        start: column(array.start) + run.index,
+        end: column(array.start) + run.index + run[0].length - 1,
+      }))
     return {
       start: column(array.start),
       end: column(array.start) + array.width - 1,
@@ -575,7 +638,12 @@ function planBrackets({
         copies === undefined
           ? `(${array.unit})n`
           : `(${array.unit})x${copies} in the reference`,
-      genome: { start: array.start, end: array.end },
+      ...(anchors && expanded.length > 0
+        ? {
+            genome: anchors.map(pos => ({ start: pos, end: pos })),
+            fills: expanded,
+          }
+        : { genome: [{ start: array.start, end: array.end }] }),
       at: arrayEvent(array),
       weight: Infinity,
     }
@@ -611,7 +679,7 @@ function planBrackets({
  * insertion sites, and each array block. Columns are the file's, 1-based.
  */
 export function planHighlights(plan: TviewPlan): Highlight[] {
-  return planBrackets(plan).flatMap(({ start, end, label, color }) => [
+  return planBrackets(plan).flatMap(({ start, end, label, color, fills }) => [
     {
       start,
       end,
@@ -621,9 +689,11 @@ export function planHighlights(plan: TviewPlan): Highlight[] {
     },
     ...(color === undefined
       ? []
-      : [
-          { start, end, mark: 'band' as const, color: `${color}${BAND_ALPHA}` },
-        ]),
+      : (fills ?? [{ start, end }]).map(fill => ({
+          ...fill,
+          mark: 'band' as const,
+          color: `${color}${BAND_ALPHA}`,
+        }))),
   ])
 }
 
@@ -632,7 +702,7 @@ export function planLandmarks(plan: TviewPlan) {
   return planBrackets(plan).flatMap(({ genome, color }) =>
     color === undefined
       ? []
-      : [{ refName: plan.region.refName, ...genome, color }],
+      : genome.map(span => ({ refName: plan.region.refName, ...span, color })),
   )
 }
 

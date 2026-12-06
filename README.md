@@ -9,11 +9,11 @@ PacBio HiFi from the GIAB Ashkenazi trio.
 
 ## A repeat expansion
 
-![The ATXN3 CTG repeat in HG004. Above, a JBrowse pileup where half the reads have a purple box labelled 24 to 40 at one of two positions, beside an orange band over the reference's repeat. Below, a tview of the same reads with the repeat laid out a copy per block and a copy count beside each row, under an orange bracket: 21 in the rows headed 21 copies, 30 reads, whose 13 extra CTG copies are drawn as letters, and 8 in the rows headed reference, 21 reads](img/repeat-atxn3-hg004.png)
+![The ATXN3 CTG repeat in HG004. Above, a JBrowse pileup where half the reads have a purple box labelled 24 to 40 at one of two positions, with an orange bar through most of them. Below, a tview of the same reads with the repeat laid out a copy per block and a copy count beside each row, under an orange bracket: 21 in the rows headed 21 copies, 30 reads, whose 13 extra CTG copies are drawn as letters in columns filled orange, and 8 in the rows headed reference, 21 reads](img/repeat-atxn3-hg004.png)
 
 The pileup has a box with a length on each expanded read. The tview counts the
 copies in each read: 21 on one allele of ATXN3, and the reference's 8 on the
-other. The repeat is filled in one colour in both views. [Open it
+other. The expansion has one colour in both views. [Open it
 live][tview-demo-atxn3-hg004].
 
 ## An insertion

@@ -134,6 +134,36 @@ describe('clusterAlleles', () => {
     ])
   })
 
+  it('marks an expanded repeat where the reads have the expansion, and fills the columns the reference lacks', () => {
+    const flank = 'TTGCAGGATC'
+    const sequence = `${flank}${'CAG'.repeat(4)}${flank}`
+    const expanded = (name: string) =>
+      feature({
+        name,
+        start: 0,
+        CIGAR: '10M9I22M',
+        seq: `${flank}${'CAG'.repeat(7)}${flank}`,
+      })
+    const repeat = planTviewMsa({
+      features: [
+        expanded('long1'),
+        expanded('long2'),
+        plain('ref1', sequence),
+        plain('ref2', sequence),
+      ],
+      refName: 'chr1',
+      start: 0,
+      end: sequence.length,
+      sequence,
+    })
+    expect(planLandmarks(repeat)).toEqual([
+      { refName: 'chr1', start: 10, end: 10, color: '#e69f00' },
+    ])
+    expect(planHighlights(repeat).filter(h => h.mark === 'band')).toEqual([
+      { start: 23, end: 31, mark: 'band', color: '#e69f0033' },
+    ])
+  })
+
   it('leaves the bracket of an insertion one read has uncoloured', () => {
     const lone = plan([
       withInsertion('ins1'),
