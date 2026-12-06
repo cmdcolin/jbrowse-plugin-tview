@@ -64,13 +64,14 @@ The figures share these settings:
   set to the percentage that means one row for the number of rows, because a
   column takes the same width whether 124 rows use it or one does.
 - **A figure has none of the app's controls.** The harness hides JBrowse's menu
-  bar and view title bars, the genome view's header, band chips, track labels
-  and zoom buttons, and the tview's toolbar, track labels and legend. A figure
-  whose legend is its only key, such as the modification % scale, sets
-  `legend: true`.
+  bar, view title bars and view frames, the genome view's header, band chips,
+  track labels, zoom buttons, scrollbar and resize handles, and the tview's
+  toolbar, track labels, resize handles and legend. A figure whose legend is its
+  only key, such as the modification % scale, sets `legend: true`.
 - **Text is set at a 13px base** in Helvetica or Arial, through react-msaview's
   text style: 10.4px for ticks and sample names, 13px for headings and bracket
-  labels. The app uses an 11px base.
+  labels. The genome view's ruler, axis and chromosome name take the same family
+  at 10.4px. The app uses an 11px base.
 - **Figures are 1200px wide**, so a label is the same size in each once a page
   scales them to its column, and the column width is fitted to that. The
   base-level figures (`letters: true`) keep their column width so the letters

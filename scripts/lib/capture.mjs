@@ -52,6 +52,12 @@ const VIEWPORT = { width: 1400, height: 1100, deviceScaleFactor: 2 }
 // keeps its column width and is as wide as its columns need.
 const FIGURE_WIDTH = 1200
 
+// The figure's text: the tview's text style, and the genome view above it set
+// to the same family with its labels at the tview's small size
+const FIGURE_FONT = 'Helvetica, Arial, sans-serif'
+const FIGURE_TEXT_SIZE = 13
+const FIGURE_SMALL_TEXT = `${FIGURE_TEXT_SIZE * 0.8}px`
+
 // Past this many reads a figure leaves the read names out: cut to fit a
 // column they are unreadable, and the sample bands carry the counts
 const READ_NAME_LIMIT = 40
@@ -286,18 +292,45 @@ async function capture(page, figure, { port, config }) {
         '[data-testid^="view-container-"] > :first-child',
         '[data-testid^="band_chip_"]',
         '[data-testid="lgv-mini-controls"]',
+        '[data-testid="track-control-height"]',
+        '[data-testid="vertical-scrollbar"]',
+        '[data-testid="resize-all-tracks"]',
         ...(figure.legend ? [] : ['[data-testid="annotation-legend"]']),
       ].join(', ') + ' { display: none !important }',
   })
-  await page.evaluate(legend => {
-    const { views } = window.JBrowseSession
-    views.find(v => v.id === 'lgv').setTrackLabels('hidden')
-    const tview = views.find(v => v.type === 'TView')
-    tview.setHideHeader(true)
-    tview.setLegendShown(legend)
-    tview.setTrackLabelsShown(false)
-    tview.setText({ family: 'Helvetica, Arial, sans-serif', size: 13 })
-  }, !!figure.legend)
+  await page.addStyleTag({
+    content: `
+      [data-testid^="view-container-"] {
+        padding: 0 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+      }
+      [data-testid="view-container-tview"] [role="separator"] {
+        background: transparent !important;
+      }
+      [data-testid="view-container-lgv"] * {
+        font-family: ${FIGURE_FONT} !important;
+      }
+      [data-testid="view-container-lgv"] text,
+      [data-testid="rubberband_controls"] div,
+      [data-testid^="refLabel-"] {
+        font-size: ${FIGURE_SMALL_TEXT} !important;
+        font-weight: 400 !important;
+      }
+    `,
+  })
+  await page.evaluate(
+    ({ legend, family, size }) => {
+      const { views } = window.JBrowseSession
+      views.find(v => v.id === 'lgv').setTrackLabels('hidden')
+      const tview = views.find(v => v.type === 'TView')
+      tview.setHideHeader(true)
+      tview.setLegendShown(legend)
+      tview.setTrackLabelsShown(false)
+      tview.setText({ family, size })
+    },
+    { legend: !!figure.legend, family: FIGURE_FONT, size: FIGURE_TEXT_SIZE },
+  )
 
   const minRows = figure.minRowsPerColumn ?? MIN_ROWS_PER_COLUMN
   const report = await page.evaluate(
