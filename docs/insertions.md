@@ -23,9 +23,11 @@ and only the bases where a read differs keep their colour. [Open this one
 live][tview-demo-alu].
 
 The GIAB HG002 structural-variant benchmark (v0.6, GRCh37) calls this a
-heterozygous 283bp insertion after 1:5,934,288. 22 of HG002's 44 spanning reads
-have it, 24 of his father's 54 do, and none of his mother's 31 do, as [the same
-window in all three][tview-demo-alu-trio] shows.
+heterozygous 283bp insertion after 1:5,934,288. Of the reads that cross that
+point, 22 of HG002's 45 have it, 24 of his father's 55 do, and none of his
+mother's 31 do, as [the same window in all three][tview-demo-alu-trio] shows.
+The father's `reference` group holds 32 reads, one of them ending before the
+insertion point.
 
 ## Colours inside an insertion
 
