@@ -86,8 +86,14 @@ const ref = f => `tview-demo-${f.name}`
  * sit where prettier leaves them alone. Each url goes on its own indented line,
  * which is where prettier puts a link definition too long for one.
  */
-function urlBlock() {
-  return FIGURES.map(f => `[${ref(f)}]:\n  ${link(f)}`).join('\n')
+function urlBlock(figures = FIGURES) {
+  return figures.map(f => `[${ref(f)}]:\n  ${link(f)}`).join('\n')
+}
+
+/** the definitions for the demos a page links, and no others */
+function urlBlockFor(file) {
+  const page = fs.readFileSync(file, 'utf8')
+  return urlBlock(FIGURES.filter(f => page.includes(`][${ref(f)}]`)))
 }
 
 function demoBlock() {
@@ -137,7 +143,9 @@ const rewrite = (file, blocks) => [
 const generated = {
   ...Object.fromEntries([
     rewrite(DEMOS, { 'demo-links': demoBlock() }),
-    ...LINKING_PAGES.map(file => rewrite(file, { 'demo-urls': urlBlock() })),
+    ...LINKING_PAGES.map(file =>
+      rewrite(file, { 'demo-urls': urlBlockFor(file) }),
+    ),
   ]),
   [HOSTED_CONFIG]: hostedConfig(),
   [INDEX]: indexPage(),
