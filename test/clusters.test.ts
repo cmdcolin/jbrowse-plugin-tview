@@ -90,7 +90,7 @@ describe('clusterAlleles', () => {
     ])
   })
 
-  it('colours the bracket of the insertion and marks it on the reference', () => {
+  it('colours the bracket of the insertion, fills its columns and marks it on the reference', () => {
     expect(planHighlights(p)).toEqual([
       {
         start: 16,
@@ -99,6 +99,7 @@ describe('clusterAlleles', () => {
         mark: 'bracket',
         color: '#e69f00',
       },
+      { start: 16, end: 27, mark: 'band', color: '#e69f0033' },
     ])
     expect(planLandmarks(p)).toEqual([
       { refName: 'chr1', start: 15, end: 15, color: '#e69f00' },
@@ -124,6 +125,13 @@ describe('clusterAlleles', () => {
       allele: 'reference',
       alleleHeading: 'reference, 3 reads',
     })
+  })
+
+  it('lists the reference first in grey, then the other alleles in a colour each', () => {
+    expect([...p.alleleColors]).toEqual([
+      ['reference', '#9e9e9e'],
+      ['+12bp', '#e69f00'],
+    ])
   })
 
   it('leaves the bracket of an insertion one read has uncoloured', () => {

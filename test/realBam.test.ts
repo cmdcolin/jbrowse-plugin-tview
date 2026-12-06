@@ -94,7 +94,8 @@ describe('buildTviewMsa on volvox-sorted-altname.bam', () => {
       start: START,
       end: END,
     })
-    expect(highlights).toHaveLength(insertionWidths.length)
-    expect(highlights.every(h => h.mark === 'bracket')).toBe(true)
+    expect(highlights.filter(h => h.mark === 'bracket')).toHaveLength(
+      insertionWidths.length,
+    )
   })
 })

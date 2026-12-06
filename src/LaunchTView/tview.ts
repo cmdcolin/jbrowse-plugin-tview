@@ -5,7 +5,12 @@ import {
   normalizeInsertions,
   reanchorInsertions,
 } from './alleles'
-import { clusterAlleles } from './clusters'
+import {
+  REFERENCE_ALLELE,
+  arrayEvent,
+  clusterAlleles,
+  insertionEvent,
+} from './clusters'
 import {
   ABSENT,
   SPANNED_GAP,
@@ -281,6 +286,10 @@ export interface TviewPlan {
   clusters: Map<string, string>
   /** what each grouped read's group has, by row name */
   alleles: Map<string, string>
+  /** the event each allele is named for, by allele */
+  alleleEvents: Map<string, string>
+  /** the colour each allele is drawn in, by allele, in legend order */
+  alleleColors: Map<string, string>
 }
 
 /** Widest spread of allele lengths, i.e. the array the reads disagree most about. */
@@ -494,8 +503,12 @@ function commonest(values: number[]) {
 const MAX_INSERTION_BRACKETS = 100
 
 // An event enough reads share is marked in one colour over its columns here
-// and over its position in the genome view.
-const LANDMARK_COLORS = ['#e69f00', '#56b4e9', '#009e73', '#cc79a7']
+// and over its position in the genome view: the colour of the one allele named
+// for it, or this one where no allele or several are.
+const LANDMARK_COLOR = '#0072b2'
+const MAX_LANDMARKS = 4
+/** the opacity, as two hex digits, of the fill over a coloured event's columns */
+export const BAND_ALPHA = '33'
 const MIN_LANDMARK_FRACTION = 0.15
 const MIN_LANDMARK_READS = 2
 
@@ -505,11 +518,20 @@ interface Bracket {
   end: number
   label: string
   genome: { start: number; end: number }
+  /** the event, as an allele named for it is keyed */
+  at: string
   /** inserted bases the event accounts for, which ranks it; 0 for none */
   weight: number
 }
 
-function planBrackets({ reads, layout, region, referenceName }: TviewPlan) {
+function planBrackets({
+  reads,
+  layout,
+  region,
+  referenceName,
+  alleleEvents,
+  alleleColors,
+}: TviewPlan) {
   const { start, offsets, insWidths, arrays } = layout
   const n = (x: number) => x.toLocaleString('en-US')
   const column = (pos: number) => offsets[pos - start]! + 1
@@ -534,6 +556,7 @@ function planBrackets({ reads, layout, region, referenceName }: TviewPlan) {
         end: column(pos) + width - 1,
         label: `+${commonest(lengthsAt.get(pos) ?? [width])}bp after ${region.refName}:${n(pos)}`,
         genome: { start: pos, end: pos },
+        at: insertionEvent(pos),
         weight:
           sharers >= MIN_LANDMARK_READS &&
           sharers >= MIN_LANDMARK_FRACTION * reads.length
@@ -553,20 +576,34 @@ function planBrackets({ reads, layout, region, referenceName }: TviewPlan) {
           ? `(${array.unit})n`
           : `(${array.unit})x${copies} in the reference`,
       genome: { start: array.start, end: array.end },
+      at: arrayEvent(array),
       weight: Infinity,
     }
   })
   const brackets = [...insertions, ...blocks]
-  const colors = new Map(
+  const alleleColor = (bracket: Bracket) => {
+    const named = [...alleleEvents].filter(
+      ([allele, at]) => at === bracket.at && alleleColors.get(allele),
+    )
+    const alternates = named.filter(([allele]) => allele !== REFERENCE_ALLELE)
+    return alternates.length === 1
+      ? alleleColors.get(alternates[0]![0])
+      : undefined
+  }
+  const shared = new Set(
     brackets
       .filter(bracket => bracket.weight > 0)
       .sort((a, b) => b.weight - a.weight || a.start - b.start)
-      .slice(0, LANDMARK_COLORS.length)
-      .map((bracket, i) => [bracket, LANDMARK_COLORS[i]!]),
+      .slice(0, MAX_LANDMARKS),
   )
   return brackets
     .sort((a, b) => a.start - b.start)
-    .map(bracket => ({ ...bracket, color: colors.get(bracket) }))
+    .map(bracket => ({
+      ...bracket,
+      color:
+        alleleColor(bracket) ??
+        (shared.has(bracket) ? LANDMARK_COLOR : undefined),
+    }))
 }
 
 /**
@@ -574,13 +611,20 @@ function planBrackets({ reads, layout, region, referenceName }: TviewPlan) {
  * insertion sites, and each array block. Columns are the file's, 1-based.
  */
 export function planHighlights(plan: TviewPlan): Highlight[] {
-  return planBrackets(plan).map(({ start, end, label, color }) => ({
-    start,
-    end,
-    label,
-    mark: 'bracket',
-    ...(color === undefined ? {} : { color }),
-  }))
+  return planBrackets(plan).flatMap(({ start, end, label, color }) => [
+    {
+      start,
+      end,
+      label,
+      mark: 'bracket' as const,
+      ...(color === undefined ? {} : { color }),
+    },
+    ...(color === undefined
+      ? []
+      : [
+          { start, end, mark: 'band' as const, color: `${color}${BAND_ALPHA}` },
+        ]),
+  ])
 }
 
 /** where on the reference each coloured bracket's event is, in its colour */

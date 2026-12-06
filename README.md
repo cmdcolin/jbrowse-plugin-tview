@@ -13,7 +13,7 @@ PacBio HiFi from the GIAB Ashkenazi trio.
 
 The pileup has a box with a length on each expanded read. The tview counts the
 copies in each read: 21 on one allele of ATXN3, and the reference's 8 on the
-other. The repeat has one colour in both views. [Open it
+other. The repeat is filled in one colour in both views. [Open it
 live][tview-demo-atxn3-hg004].
 
 ## An insertion

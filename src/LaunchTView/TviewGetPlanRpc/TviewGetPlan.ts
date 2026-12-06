@@ -52,6 +52,8 @@ export interface TviewPlanResult {
   rowData: RowDataInput
   /** a bracket over each insertion site and each array block */
   highlights: Highlight[]
+  /** each allele and its colour, in legend order */
+  alleleColors: [string, string][]
   /** where the genome view marks each coloured bracket's event */
   landmarks: { refName: string; start: number; end: number; color: string }[]
   columnCount: number
@@ -210,6 +212,7 @@ export default class TviewGetPlan extends RpcMethodType<'TviewGetPlan'> {
       rowData: planRowData(plan),
       highlights: planHighlights(plan),
       landmarks: planLandmarks(plan),
+      alleleColors: [...plan.alleleColors],
       region: plan.region,
       hasSubject: plan.subject !== undefined,
       hasClusters: plan.alleles.size > 0,

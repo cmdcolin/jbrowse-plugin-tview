@@ -12,7 +12,6 @@ import {
   modificationAnnotations,
   modificationMenu,
 } from './modifications'
-import { REFERENCE_ALLELE } from '../LaunchTView/clusters'
 import { fetchTviewPlan } from '../LaunchTView/fetchTviewPlan'
 import { MAX_CELLS } from '../LaunchTView/limits'
 import { REFERENCE } from '../LaunchTView/tview'
@@ -92,21 +91,23 @@ const DNA_RESIDUES: Residues = {
   encoding: { fill: { field: 'letter', scale: { scheme: 'jbrowse_dna' } } },
 }
 
-const CLUSTER_STRIP: RowPanelSpec = {
-  mark: 'rect',
-  name: 'group',
-  width: 8,
-  encoding: {
-    color: {
-      field: 'allele',
-      scale: {
-        type: 'ordinal',
-        domain: [REFERENCE_ALLELE],
-        range: ['#9e9e9e', '#e69f00', '#56b4e9', '#009e73', '#cc79a7'],
+function alleleStrip(alleleColors: [string, string][]): RowPanelSpec {
+  return {
+    mark: 'rect',
+    name: 'group',
+    width: 8,
+    encoding: {
+      color: {
+        field: 'allele',
+        scale: {
+          type: 'ordinal',
+          domain: alleleColors.map(([allele]) => allele),
+          range: alleleColors.map(([, color]) => color),
+        },
+        legend: { title: 'allele' },
       },
-      legend: { title: 'allele' },
     },
-  },
+  }
 }
 
 const ALLELE_HEADINGS: RowPanelSpec = {
@@ -436,7 +437,9 @@ export default function stateModelFactory() {
           sort: [REFERENCE, ...result.samples],
         })
         self.setRowPanels([
-          ...(hasClusters ? [CLUSTER_STRIP, ALLELE_HEADINGS] : []),
+          ...(hasClusters
+            ? [alleleStrip(result.alleleColors), ALLELE_HEADINGS]
+            : []),
           ...(bySubject ? COPY_PANELS : []),
         ])
         self.setRowCoordinates([

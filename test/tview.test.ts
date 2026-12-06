@@ -447,7 +447,13 @@ describe('planTviewMsa on a reference tandem array', () => {
         end: column + plan.subject!.width - 1,
         label: '(CAG)x10 in the reference',
         mark: 'bracket',
-        color: '#e69f00',
+        color: '#0072b2',
+      },
+      {
+        start: column,
+        end: column + plan.subject!.width - 1,
+        mark: 'band',
+        color: '#0072b233',
       },
     ])
   })
@@ -600,6 +606,9 @@ describe('the row table', () => {
   })
 })
 
+const brackets = (plan: Parameters<typeof planHighlights>[0]) =>
+  planHighlights(plan).filter(h => h.mark === 'bracket')
+
 describe('planHighlights', () => {
   it('labels a site with the length most reads insert, not its column count', () => {
     const reference = 'ACGTTGCA'
@@ -622,9 +631,7 @@ describe('planHighlights', () => {
       end: reference.length,
     })
     expect(plan.layout.insWidths.get(4)).toBeGreaterThan(4)
-    expect(planHighlights(plan).map(h => h.label)).toEqual([
-      '+4bp after ctgA:4',
-    ])
+    expect(brackets(plan).map(h => h.label)).toEqual(['+4bp after ctgA:4'])
   })
 
   it('brackets one site where a read anchored its copy a base early', () => {
@@ -652,9 +659,7 @@ describe('planHighlights', () => {
     }
     const merged = planTviewMsa({ ...args, sequence: reference })
     expect([...merged.layout.insWidths.keys()]).toEqual([20])
-    expect(planHighlights(merged).map(h => h.label)).toEqual([
-      '+30bp after ctgA:20',
-    ])
+    expect(brackets(merged).map(h => h.label)).toEqual(['+30bp after ctgA:20'])
     const row = rows(renderTviewMsa(merged)).find(([name]) => name === 'early')
     expect(row![1].replaceAll(/[-.]/g, '')).toBe(early)
 

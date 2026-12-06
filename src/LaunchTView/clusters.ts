@@ -28,11 +28,18 @@ interface Site {
   bp: number
   pos: number
   states: Map<string, 0 | 1>
+  /** which event the site is, as a bracket over it is keyed */
+  at: string
   /** what the reads in one state have here, in a few words */
   describe: (state: 0 | 1, members: string[]) => string
 }
 
 export const REFERENCE_ALLELE = 'reference'
+const REFERENCE_COLOR = '#9e9e9e'
+const ALLELE_COLORS = ['#e69f00', '#56b4e9', '#009e73', '#cc79a7']
+
+export const insertionEvent = (pos: number) => `insertion:${pos}`
+export const arrayEvent = (array: ArrayBlock) => `array:${array.start}`
 
 interface Group {
   counts: [number, number][]
@@ -99,6 +106,7 @@ function insertionSites(reads: ReadLayout[], skip: (pos: number) => boolean) {
       bp: typical,
       pos,
       states,
+      at: insertionEvent(pos),
       describe: state => (state === 1 ? `+${typical}bp` : REFERENCE_ALLELE),
     }
   })
@@ -147,6 +155,7 @@ function baseSites(
           bp: 1,
           pos,
           states,
+          at: `base:${pos}`,
           describe: state =>
             state === 0
               ? REFERENCE_ALLELE
@@ -198,6 +207,7 @@ function arraySites(
         bp: (upper - lower) * array.period,
         pos: array.start,
         states,
+        at: arrayEvent(array),
         describe,
       }
     })
@@ -345,12 +355,11 @@ function clusterSample(
   const telling = sites.findIndex((_, i) =>
     sorted.some(group => alleleAt(group, i) !== alleleAt(sorted[0]!, i)),
   )
+  const site = sites[telling]
   return sorted.map(group => ({
     members: group.members,
-    allele:
-      telling === -1
-        ? undefined
-        : sites[telling]!.describe(alleleAt(group, telling), group.members),
+    at: site?.at,
+    allele: site?.describe(alleleAt(group, telling), group.members),
   }))
 }
 
@@ -367,7 +376,8 @@ const groupLabel = (index: number) => String.fromCharCode(65 + (index % 26))
  * group has at the heaviest site its sample's groups differ at. A sample whose
  * reads agree has no groups, and is named for what most of them have at the
  * heaviest site the samples together differ at. A read spanning none of its
- * sample's sites is in no group.
+ * sample's sites is in no group. Each allele also has the event it is named
+ * for and a colour, the reference grey and the others in the order met.
  */
 export function clusterAlleles(
   reads: ReadLayout[],
@@ -386,6 +396,7 @@ export function clusterAlleles(
   }
   const clusters = new Map<string, string>()
   const alleles = new Map<string, string>()
+  const alleleEvents = new Map<string, string>()
   const [shared] =
     bySample.size > 1
       ? variantSites(
@@ -404,6 +415,9 @@ export function clusterAlleles(
           alleles.set(name, group.allele)
         }
       }
+      if (group.allele !== undefined && group.at !== undefined) {
+        alleleEvents.set(group.allele, group.at)
+      }
     })
     if (groups.length === 0 && shared) {
       const members = sampleReads
@@ -414,9 +428,24 @@ export function clusterAlleles(
       for (const name of members) {
         alleles.set(name, allele)
       }
+      if (members.length > 0 && !alleleEvents.has(allele)) {
+        alleleEvents.set(allele, shared.at)
+      }
     }
   }
-  return { clusters, alleles }
+  const alternates = [...alleleEvents.keys()].filter(
+    allele => allele !== REFERENCE_ALLELE,
+  )
+  const alleleColors = new Map([
+    ...(alleleEvents.has(REFERENCE_ALLELE)
+      ? [[REFERENCE_ALLELE, REFERENCE_COLOR] as const]
+      : []),
+    ...alternates.map(
+      (allele, i) =>
+        [allele, ALLELE_COLORS[i % ALLELE_COLORS.length]!] as const,
+    ),
+  ])
+  return { clusters, alleles, alleleEvents, alleleColors }
 }
 
 export function clusterReads(

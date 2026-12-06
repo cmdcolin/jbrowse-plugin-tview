@@ -83,11 +83,14 @@ labelled with its size and the reference base it follows, such as
 insert: HG002's reads have 280 to 287bp of the Alu above, and the bracket over
 its 294 columns reads `+283bp`.
 
-- An insertion that at least 15% of the rows have, and every tandem array, has
-  its bracket in a colour, and the genome view has a band of that colour over
-  the same position. Up to four are coloured, tandem arrays first and then the
-  insertions with the most inserted sequence. **Mark insertions and repeats in
-  the genome view** in the view's menu turns the bands off.
+- An insertion that at least 15% of the rows have, and every tandem array, is
+  filled across its columns in a colour, with its bracket in the same colour,
+  and the genome view has a band of that colour over the same position. The
+  colour is that of the allele named for the event, or dark blue where no allele
+  or more than one is, as at a repeat with three copy counts. Up to four of the
+  dark blue ones are drawn, tandem arrays first and then the insertions with the
+  most inserted sequence. **Mark insertions and repeats in the genome view** in
+  the view's menu turns the genome view's bands off.
 - In a noisy window, only the 100 sites with the most inserted sequence get a
   bracket.
 - A one-column bracket is drawn as a triangle, and where brackets crowd, some
