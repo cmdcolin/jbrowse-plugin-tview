@@ -1,9 +1,9 @@
 import { destroy } from '@jbrowse/mobx-state-tree'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fakeSession } from './fakeSession'
 import { fetchTviewPlan } from '../src/LaunchTView/fetchTviewPlan'
 import stateModelFactory from '../src/TViewPanel/model'
+import { fakeSession } from './fakeSession'
 
 import type { TviewPlanResult } from '../src/LaunchTView/TviewGetPlanRpc/TviewGetPlan'
 import type { TviewInit } from '../src/TViewPanel/init'

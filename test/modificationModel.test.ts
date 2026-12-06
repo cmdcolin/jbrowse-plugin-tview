@@ -1,11 +1,11 @@
 import { getSnapshot } from '@jbrowse/mobx-state-tree'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { fakeSession } from './fakeSession'
 import { fetchTviewPlan } from '../src/LaunchTView/fetchTviewPlan'
 import { REFERENCE } from '../src/LaunchTView/tview'
 import stateModelFactory from '../src/TViewPanel/model'
 import { MODIFICATION_MARK } from '../src/TViewPanel/modifications'
+import { fakeSession } from './fakeSession'
 
 import type { TviewPlanResult } from '../src/LaunchTView/TviewGetPlanRpc/TviewGetPlan'
 import type { TviewModifications } from '../src/LaunchTView/modifications'

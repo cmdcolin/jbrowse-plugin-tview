@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
-import { volvox } from './fakeSession'
 import { checkRegion } from '../src/TViewPanel/init'
+import { volvox } from './fakeSession'
 
 describe('checkRegion', () => {
   it('names the sequence the way the assembly does, not the alias', () => {

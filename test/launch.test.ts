@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
 
-import { fakeSession } from './fakeSession'
 import {
   alignmentsTrackIds,
   isGenomeView,
@@ -16,6 +15,7 @@ import {
   trackChoiceIds,
   withTrack,
 } from '../src/TViewPanel/initMenu'
+import { fakeSession } from './fakeSession'
 
 import type { TviewInit } from '../src/TViewPanel/init'
 import type { MenuItem } from '@jbrowse/core/ui'

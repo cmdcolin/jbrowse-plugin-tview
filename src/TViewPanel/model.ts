@@ -4,6 +4,9 @@ import { addDisposer, isAlive, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
 import { MSAModelF } from 'react-msaview'
 
+import { fetchTviewPlan } from '../LaunchTView/fetchTviewPlan'
+import { MAX_CELLS } from '../LaunchTView/limits'
+import { REFERENCE } from '../LaunchTView/tview'
 import { hoverPosition, lowerBound } from './genome'
 import { initRegion, initSources, missingTrackIds } from './init'
 import { tviewInitMenuItems } from './initMenu'
@@ -12,15 +15,12 @@ import {
   modificationAnnotations,
   modificationMenu,
 } from './modifications'
-import { fetchTviewPlan } from '../LaunchTView/fetchTviewPlan'
-import { MAX_CELLS } from '../LaunchTView/limits'
-import { REFERENCE } from '../LaunchTView/tview'
 
-import type { TviewInit } from './init'
-import type { ModificationSummary } from './modifications'
 import type { TviewPlanResult } from '../LaunchTView/TviewGetPlanRpc/TviewGetPlan'
 import type { FetchRegion, TviewSource } from '../LaunchTView/fetchTviewPlan'
 import type { TviewModifications } from '../LaunchTView/modifications'
+import type { TviewInit } from './init'
+import type { ModificationSummary } from './modifications'
 import type { MenuItem } from '@jbrowse/core/ui'
 import type { Instance } from '@jbrowse/mobx-state-tree'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'

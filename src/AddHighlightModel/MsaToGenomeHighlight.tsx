@@ -3,8 +3,8 @@ import React from 'react'
 import { getSession } from '@jbrowse/core/util'
 import { observer } from 'mobx-react'
 
-import Highlight from './Highlight'
 import { isTView } from '../TViewPanel/model'
+import Highlight from './Highlight'
 
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
