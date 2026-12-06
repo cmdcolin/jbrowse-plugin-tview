@@ -91,8 +91,8 @@ importers:
         specifier: ^19.2.8
         version: 19.2.8(react@19.2.8)
       react-msaview:
-        specifier: ^13.0.0
-        version: 13.0.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
+        specifier: ^13.1.0
+        version: 13.1.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       rimraf:
         specifier: ^6.1.3
         version: 6.1.3
@@ -591,8 +591,8 @@ packages:
     peerDependencies:
       react: '>=19.0.0'
 
-  '@jbrowse/svgcanvas@13.0.0':
-    resolution: {integrity: sha512-Vlmv1JuKCFVpVEXWFtD2M8CsLnhqNKJfX5QjbT1nfM5hm3Xa6FTXjY3QEQDVKG+LDYUNrNoj+TdtOyuQUvWdQA==}
+  '@jbrowse/svgcanvas@13.1.0':
+    resolution: {integrity: sha512-PSBFrjmRNU+10Y20S6e8voDYcyCwz7D9UkK0hK2JDUWsOGhfZbHPSjxF6yqCUvZNzZJEqHvWjYU8E7jkctxocw==}
 
   '@jridgewell/gen-mapping@0.3.13':
     resolution: {integrity: sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA==}
@@ -2017,11 +2017,11 @@ packages:
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
 
-  msa-coordinates@13.0.0:
-    resolution: {integrity: sha512-P3nTUthmq0xFz9o3A31wRH05ytF2n/KMg5lWhrW71xrk3jHxVupNty3Oo/c4YTjcn5yanjSBC28CMn9Zw9bH9w==}
+  msa-coordinates@13.1.0:
+    resolution: {integrity: sha512-NH12qsI7GTSMkSHRUuQOh7ORN7iZriJVm+BI1sbLf4bRTom8cYGFKjYh1tr2XP1LLzr8XXiEMZmDVD4tvEJCHg==}
 
-  msa-parsers@13.0.0:
-    resolution: {integrity: sha512-Hw6M7c3BfEVxipruQD8EmGDPROhgc8Nm73Y6Kmyq23JIIFG3USOImJN1gi8pOk4dbZuePkHK+8h7ggBSasqKlQ==}
+  msa-parsers@13.1.0:
+    resolution: {integrity: sha512-jrvlkv1BJJ8knS3ffMbCHvSak5zrO8FBidMfxNsoCy3HTMf+KfJMHHcvvko02Amgh+MKt7WaAnSoDJyHIGMNtw==}
 
   nanoid@3.3.18:
     resolution: {integrity: sha512-DTg4MJbGMWkfi6VZFdNt2/caMbQy4Ou+Op/hJQvGEWcnVfoA1QA+xzRKAzw9jD6+GVOOeYr/mIcuDSdug6F6+w==}
@@ -2186,8 +2186,8 @@ packages:
   react-is@19.3.1:
     resolution: {integrity: sha512-RRieF6IyxQBkcK6pP8xOHprLTPW6QjRkbGdImtqNme+/hYVwCZkLQLdlZGOhUqXwkS9IEynaGvPJtv6XB/cz0Q==}
 
-  react-msaview@13.0.0:
-    resolution: {integrity: sha512-Lyfs8zu/iB+VdeqeAn0OkGnfBxfuVR7XZnjV20lkL6mzi+dVvn6Ofg9ef890zQ2dEUKUFZehpsCsLDczUFu5tg==}
+  react-msaview@13.1.0:
+    resolution: {integrity: sha512-A4qpAcepBllq0c2huVFJexolbSUiVnIQH9yzv6qmpEEv6BjmaM4MFByemMpyvj9RBWYs4t6S3FsZ/mBZA0MLnw==}
     engines: {node: '>=18'}
     peerDependencies:
       '@jbrowse/core': '>=5.0.0-0'
@@ -3191,7 +3191,7 @@ snapshots:
       mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
       react: 19.2.8
 
-  '@jbrowse/svgcanvas@13.0.0': {}
+  '@jbrowse/svgcanvas@13.1.0': {}
 
   '@jridgewell/gen-mapping@0.3.13':
     dependencies:
@@ -4688,9 +4688,9 @@ snapshots:
 
   ms@2.1.3: {}
 
-  msa-coordinates@13.0.0: {}
+  msa-coordinates@13.1.0: {}
 
-  msa-parsers@13.0.0:
+  msa-parsers@13.1.0:
     dependencies:
       '@gmod/newick': 1.1.0
       clustal-js: 2.0.19
@@ -4868,20 +4868,20 @@ snapshots:
 
   react-is@19.3.1: {}
 
-  react-msaview@13.0.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
+  react-msaview@13.1.0(@jbrowse/core@5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@jbrowse/mobx-state-tree@6.10.1(mobx@7.1.8))(@mui/icons-material@9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(mobx-react@10.0.4(mobx@7.1.8)(react@19.2.8))(mobx@7.1.8)(react-dom@19.2.8(react@19.2.8))(react@19.2.8):
     dependencies:
       '@gmod/newick': 1.1.0
       '@jbrowse/core': 5.0.0-beta.24(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       '@jbrowse/mobx-state-tree': 6.10.1(mobx@7.1.8)
-      '@jbrowse/svgcanvas': 13.0.0
+      '@jbrowse/svgcanvas': 13.1.0
       '@mui/icons-material': 9.3.1(@mui/material@9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8))(@types/react@19.2.18)(react@19.2.8)
       '@mui/material': 9.3.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react@19.2.8))(@types/react@19.2.18)(react-dom@19.2.8(react@19.2.8))(react@19.2.8)
       colord: 2.10.0
       flatbush: 4.7.0
       mobx: 7.1.8
       mobx-react: 10.0.4(mobx@7.1.8)(react@19.2.8)
-      msa-coordinates: 13.0.0
-      msa-parsers: 13.0.0
+      msa-coordinates: 13.1.0
+      msa-parsers: 13.1.0
       react: 19.2.8
       react-dom: 19.2.8(react@19.2.8)
 

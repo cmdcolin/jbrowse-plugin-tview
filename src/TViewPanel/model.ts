@@ -172,6 +172,7 @@ export default function stateModelFactory() {
             conservation: { show: false },
           },
           consensusInGaps: true,
+          gapsAsLines: true,
           keepReferenceColumns: true,
         },
       }),

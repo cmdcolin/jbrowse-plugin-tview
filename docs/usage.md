@@ -93,7 +93,8 @@ locus unless `displayName` says otherwise.
 
 `consensusInGaps: false` draws every inserted base as its letter, as in the
 figures in the README. By default an inserted base that matches the other reads
-in its column is a dot on purple.
+in its column is a dot on purple. `gapsAsLines: false` leaves a row blank where
+its read has no base, instead of drawing a line through it.
 
 In both forms the view loads the alignment itself. A saved session stores `init`
 and never the alignment, so a restored session rebuilds the alignment from

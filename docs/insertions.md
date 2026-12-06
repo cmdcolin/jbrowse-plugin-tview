@@ -6,8 +6,9 @@ A 50bp insertion in HG002's PacBio HiFi reads. JBrowse's pileup above draws each
 read's copy as a purple box labelled with its length. The tview below gives the
 inserted bases columns of their own, between the reference bases either side,
 and aligns the copies to each other. The 50 bases spell the reference sequence
-that follows them, so the insertion is a tandem duplication. The rows without it
-are blank across those columns. [Open this one live][tview-demo-ins50].
+that follows them, so the insertion is a tandem duplication. A row without it
+has a thin line across those columns, the way the pileup draws a deletion. [Open
+this one live][tview-demo-ins50].
 
 This figure draws every inserted base as a letter, which a session asks for with
 `consensusInGaps: false`. The view's default is the one in the next figure.
@@ -36,8 +37,8 @@ insertion point.
 - A base that differs keeps its base colour.
 - Copies of a tandem repeat past the reference's count are drawn the same way,
   so an expansion is the purple part of each row.
-- A base that matches the reference is a dot on grey, and a row is white where
-  its read has no base.
+- A base that matches the reference is a dot on grey, and a row has a thin line
+  through it where its read has no base.
 
 In a window of 20 reads or more, an inserted column only one read has a base in
 is hidden, since it is read error and would cost every other row a column of
