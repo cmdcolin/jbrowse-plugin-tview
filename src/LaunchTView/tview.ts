@@ -261,7 +261,7 @@ export function renderRow(read: ReadLayout, layout: ColumnLayout) {
 }
 
 /**
- * The reference row's name, and the sample its row table entry gives it. Not
+ * The reference row's name, and the sample its layout groups it under. Not
  * the sequence's own name: react-msaview prints a row's residues as
  * `<row>:<index>`, and `chr4:25` would read as a genome coordinate when it is an
  * index into the window.

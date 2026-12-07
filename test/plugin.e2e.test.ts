@@ -351,7 +351,6 @@ describe('tview plugin in jbrowse-web', () => {
     expect(Math.abs(state.loadedRegion.start - 7559)).toBeLessThanOrEqual(3)
     expect(Math.abs(state.loadedRegion.end - 7650)).toBeLessThanOrEqual(3)
     expect(state.bands).toEqual([
-      'Reference',
       'volvox-sorted.bam',
       'volvox-sorted.bam again',
     ])
@@ -393,7 +392,7 @@ describe('tview plugin in jbrowse-web', () => {
       () =>
         window.JBrowseSession.views.find(
           (x: { type: string }) => x.type === 'TView',
-        )?.facetClades.length === 3,
+        )?.facetClades.length === 2,
       { timeout: 60_000 },
     )
     const after = await page.evaluate(() => {
@@ -407,7 +406,6 @@ describe('tview plugin in jbrowse-web', () => {
     })
     expect(after.tracks).toEqual(['volvox_bam', 'volvox_bam_again'])
     expect(after.bands).toEqual([
-      'Reference',
       'volvox-sorted.bam',
       'volvox-sorted.bam again',
     ])
@@ -667,10 +665,11 @@ describe('tview plugin in jbrowse-web', () => {
     expect(state.colWidth).toBe(10)
     expect(state.facet).toEqual({
       field: 'sample',
-      sort: ['Reference', 'volvox-sorted.bam'],
+      sort: ['', 'volvox-sorted.bam'],
+      labelDirection: 'up',
     })
-    expect(state.rows).toEqual({ sort: [{ field: 'cluster' }] })
-    expect(state.bands).toEqual(['Reference', 'volvox-sorted.bam'])
+    expect(state.rows).toEqual({ sort: ['Reference', { field: 'cluster' }] })
+    expect(state.bands).toEqual(['volvox-sorted.bam'])
     expect(state.menuLabels).toContain('Zoom to base level on click?')
 
     // the jbrowse_dna scheme colors A/C/G/T differently, so a painted alignment
@@ -843,12 +842,9 @@ describe('tview plugin in jbrowse-web', () => {
         )?.label,
       }
     })
-    expect(state.bands).toEqual([
-      'Reference',
-      'volvox-sorted.bam',
-      'HG002 (again)',
-    ])
+    expect(state.bands).toEqual(['volvox-sorted.bam', 'HG002 (again)'])
     expect(state.rows.sort).toEqual([
+      'Reference',
       { field: 'copies', order: 'descending' },
       { field: 'cluster' },
     ])
