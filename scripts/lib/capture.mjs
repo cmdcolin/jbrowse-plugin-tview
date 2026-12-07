@@ -45,7 +45,8 @@ export const FIGURE_PORT = process.env.FIGURE_PORT
 /** the port the configs in `public/` name the plugin bundle at */
 const CONFIG_PORT = 9000
 
-const VIEWPORT = { width: 1400, height: 1100, deviceScaleFactor: 2 }
+const VIEWPORT = { width: 1400, height: 1100 }
+const DEVICE_SCALE_FACTOR = 2
 
 // The CSS width every figure is taken at: about GitHub's README column, so a
 // page shows a figure near its own size rather than shrunk to fit. A figure
@@ -71,6 +72,37 @@ const MAX_VIEWPORT = { width: 3000, height: 3000 }
 // be in every figure. A figure is of the view as a desktop reader sees it.
 const DESKTOP_POINTER =
   '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+
+/**
+ * Sizes the page by sizing its window, and returns once the page has the size. `page.setViewport` would do it in one
+ * call, but it takes away the hover DESKTOP_POINTER gives the page until the
+ * next navigation, and a figure is resized after its alignment has loaded.
+ */
+async function resize(page, { width, height }) {
+  const cdp = await page.createCDPSession()
+  const { windowId } = await cdp.send('Browser.getWindowForTarget')
+  const frame = await page.evaluate(() => ({
+    width: outerWidth - innerWidth,
+    height: outerHeight - innerHeight,
+  }))
+  await cdp.send('Browser.setWindowBounds', {
+    windowId,
+    bounds: { width: width + frame.width, height: height + frame.height },
+  })
+  await cdp.detach()
+  // the window takes the size after the call returns, and the fitting below
+  // measures the page, so wait for the page to have it
+  await page.waitForFunction(
+    (w, h) => innerWidth === w && innerHeight === h,
+    { timeout: 10_000 },
+    width,
+    height,
+  )
+}
+
+function pageSize(page) {
+  return page.evaluate(() => ({ width: innerWidth, height: innerHeight }))
+}
 
 /** the config a figure is taken against, relative to `.test-jbrowse/` */
 const DEFAULT_CONFIG = '../public/repeats.json'
@@ -245,7 +277,7 @@ function configOnPort(config, port) {
 async function capture(page, figure, { port, config }) {
   console.log(`\n[${figure.name}] ${figure.loc}`)
   // each figure sizes the window to itself below, so start from the same one
-  await page.setViewport(VIEWPORT)
+  await resize(page, VIEWPORT)
   const session = encodeURIComponent(JSON.stringify(sessionSpec(figure)))
   await page.goto(
     `http://localhost:${port}/.test-jbrowse/index.html?config=${config}&session=spec-${session}`,
@@ -336,8 +368,8 @@ async function capture(page, figure, { port, config }) {
     // the msa area minus what it currently shows, plus what it has to show
     return window.innerWidth - view.msaAreaWidth + columns * view.colWidth + 20
   })
-  await page.setViewport({
-    ...page.viewport(),
+  await resize(page, {
+    ...(await pageSize(page)),
     width: figure.letters
       ? Math.min(MAX_VIEWPORT.width, Math.ceil(fit.width))
       : (figure.width ?? FIGURE_WIDTH),
@@ -381,8 +413,8 @@ async function capture(page, figure, { port, config }) {
     )
     return container.getBoundingClientRect().bottom + 8
   })
-  await page.setViewport({
-    ...page.viewport(),
+  await resize(page, {
+    ...(await pageSize(page)),
     height: Math.min(MAX_VIEWPORT.height, Math.ceil(fit.height)),
   })
 
@@ -464,8 +496,14 @@ export async function captureFigures(figures, { port = FIGURE_PORT } = {}) {
   )
   const server = await serve(port)
   const browser = await puppeteer.launch({
-    args: ['--no-sandbox', '--disable-setuid-sandbox', DESKTOP_POINTER],
-    defaultViewport: VIEWPORT,
+    args: [
+      '--no-sandbox',
+      '--disable-setuid-sandbox',
+      DESKTOP_POINTER,
+      `--force-device-scale-factor=${DEVICE_SCALE_FACTOR}`,
+      `--window-size=${VIEWPORT.width},${VIEWPORT.height}`,
+    ],
+    defaultViewport: null,
   })
   const failed = []
   try {
