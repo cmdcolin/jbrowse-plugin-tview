@@ -66,6 +66,12 @@ const READ_NAME_LIMIT = 40
 // columns, or a smaller colWidth — rather than one to render at any size.
 const MAX_VIEWPORT = { width: 3000, height: 3000 }
 
+// Headless Chrome reports no hover, so controls react-msaview shows only to a
+// pointer that can hover, such as a track label's hide and menu buttons, would
+// be in every figure. A figure is of the view as a desktop reader sees it.
+const DESKTOP_POINTER =
+  '--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4'
+
 /** the config a figure is taken against, relative to `.test-jbrowse/` */
 const DEFAULT_CONFIG = '../public/repeats.json'
 
@@ -458,7 +464,7 @@ export async function captureFigures(figures, { port = FIGURE_PORT } = {}) {
   )
   const server = await serve(port)
   const browser = await puppeteer.launch({
-    args: ['--no-sandbox', '--disable-setuid-sandbox'],
+    args: ['--no-sandbox', '--disable-setuid-sandbox', DESKTOP_POINTER],
     defaultViewport: VIEWPORT,
   })
   const failed = []
