@@ -116,7 +116,7 @@ red (100%) of its call's probability, with a legend, and the view's menu gains a
   holds a dot, a C or a G.
 - **Without base colors** fills the called bases and nothing else.
 
-![Nanopore reads with 5mC calls at 20:13,226..13,275, the called bases filled red over the base colours, one of them in an insertion column](../img/tview-modifications-bases.png)
+![Nanopore reads with 5mC calls at 20:13,236..13,275, the called bases filled red over the base colours, one of them in an insertion column](../img/tview-modifications-bases.png)
 
 Seven nanopore reads from `public/methylation_clip.bam`. The red G in the second
 read sits in the column bracketed after 20:13,243, a base the reference does not

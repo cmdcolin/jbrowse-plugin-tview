@@ -132,7 +132,7 @@ export const INSERTION_FIGURES = [
     out: 'img/insertion-alu.png',
     blurb: 'an Alu insertion in about half the reads, aligned base by base',
     tracks: ['HG002'],
-    rowHeight: 8,
+    rowHeight: 11,
     genomeTrackHeight: 160,
   },
   {
@@ -141,7 +141,7 @@ export const INSERTION_FIGURES = [
     out: 'img/insertion-alu-trio.png',
     blurb: 'a band per sample: the son and the father have it, the mother not',
     tracks: ALL,
-    rowHeight: 8,
+    rowHeight: 10,
   },
   {
     // 50bp that repeat the reference bases after them, which the GIAB HG002 SV
@@ -174,12 +174,12 @@ export const LOCAL_FIGURES = [
     out: 'img/tview-modifications-bases.png',
     config: '../public/config.json',
     assembly: 'hg38_clip',
-    loc: '20:13,226..13,275',
+    loc: '20:13,236..13,275',
     tracks: ['methylation_clip'],
     letters: true,
     // the modification % scale has no other key on the figure
     legend: true,
-    colWidth: 16,
+    colWidth: 14,
     rowHeight: 15,
     minRowsPerColumn: 1,
     view: { treeAreaWidth: 220 },
