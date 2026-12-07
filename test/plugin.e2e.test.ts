@@ -351,7 +351,7 @@ describe('tview plugin in jbrowse-web', () => {
     expect(Math.abs(state.loadedRegion.start - 7559)).toBeLessThanOrEqual(3)
     expect(Math.abs(state.loadedRegion.end - 7650)).toBeLessThanOrEqual(3)
     expect(state.bands).toEqual([
-      'reference',
+      'Reference',
       'volvox-sorted.bam',
       'volvox-sorted.bam again',
     ])
@@ -407,7 +407,7 @@ describe('tview plugin in jbrowse-web', () => {
     })
     expect(after.tracks).toEqual(['volvox_bam', 'volvox_bam_again'])
     expect(after.bands).toEqual([
-      'reference',
+      'Reference',
       'volvox-sorted.bam',
       'volvox-sorted.bam again',
     ])
@@ -654,8 +654,8 @@ describe('tview plugin in jbrowse-web', () => {
       }
     })
     expect(state.displayName).toBe('ctgA:15100..15250')
-    expect(state.firstRow).toBe('reference')
-    expect(state.relativeTo).toBe('reference')
+    expect(state.firstRow).toBe('Reference')
+    expect(state.relativeTo).toBe('Reference')
     expect(state.tracks).toContain('reference-row')
     expect(state.tracks).toContain('highlight-brackets')
     expect(state.tracks).toContain('position-ruler')
@@ -667,10 +667,10 @@ describe('tview plugin in jbrowse-web', () => {
     expect(state.colWidth).toBe(10)
     expect(state.facet).toEqual({
       field: 'sample',
-      sort: ['reference', 'volvox-sorted.bam'],
+      sort: ['Reference', 'volvox-sorted.bam'],
     })
     expect(state.rows).toEqual({ sort: [{ field: 'cluster' }] })
-    expect(state.bands).toEqual(['reference', 'volvox-sorted.bam'])
+    expect(state.bands).toEqual(['Reference', 'volvox-sorted.bam'])
     expect(state.menuLabels).toContain('Zoom to base level on click?')
 
     // the jbrowse_dna scheme colors A/C/G/T differently, so a painted alignment
@@ -781,7 +781,7 @@ describe('tview plugin in jbrowse-web', () => {
       )
       const band = v.resolvedHighlights.find(
         (h: { transient: boolean; row?: string }) =>
-          h.transient && h.row === 'reference',
+          h.transient && h.row === 'Reference',
       )
       return {
         hovered: window.JBrowseSession.hovered.hoverPosition,
@@ -793,7 +793,7 @@ describe('tview plugin in jbrowse-web', () => {
     })
     const coord = Math.floor(genomeHover.hovered.coord)
     expect(genomeHover.highlight).toEqual([
-      { row: 'reference', start: coord - 15099, end: coord - 15099 },
+      { row: 'Reference', start: coord - 15099, end: coord - 15099 },
     ])
     expect(genomeHover.columnMapsTo).toEqual({
       refName: 'ctgA',
@@ -844,7 +844,7 @@ describe('tview plugin in jbrowse-web', () => {
       }
     })
     expect(state.bands).toEqual([
-      'reference',
+      'Reference',
       'volvox-sorted.bam',
       'HG002 (again)',
     ])
@@ -951,7 +951,7 @@ describe('tview plugin in jbrowse-web', () => {
         state: v.viewState.kind,
       }
     })
-    expect(before.rows).toEqual([['reference', 79]])
+    expect(before.rows).toEqual([['Reference', 79]])
     expect(before.loadedRegion).toEqual({
       refName: 'ctgB',
       start: 6000,
@@ -1010,7 +1010,7 @@ describe('base modifications', () => {
       const v = window.JBrowseSession.views.find(
         (x: { type: string }) => x.type === 'TView',
       )
-      const reference = v.rowSequence('reference')
+      const reference = v.rowSequence('Reference')
       const cells = v.annotations.map(
         (a: { id: string; start: number; description: string }) => {
           const column = v.seqPosToVisibleCol(a.id, a.start - 1)

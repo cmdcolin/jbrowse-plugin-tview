@@ -456,7 +456,10 @@ export default function stateModelFactory() {
             self.highlights.filter(h => !rebuilt.has(highlightKey(h))),
           )
         }
-        if (self.relativeTo === undefined) {
+        if (
+          self.relativeTo === undefined ||
+          !(self.relativeTo in result.rowData)
+        ) {
           self.drawRelativeTo(REFERENCE)
         }
         if (self.colWidth === MAX_COL_WIDTH) {

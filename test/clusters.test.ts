@@ -75,8 +75,8 @@ describe('clusterAlleles', () => {
       ins1: '+12bp',
       ins2: '+12bp',
       ins3: '+12bp',
-      ref1: 'reference',
-      ref2: 'reference',
+      ref1: 'Reference',
+      ref2: 'Reference',
     })
   })
 
@@ -86,7 +86,7 @@ describe('clusterAlleles', () => {
     )
     expect(headings).toEqual([
       ['ins1', '+12bp, 3 reads'],
-      ['ref1', 'reference, 2 reads'],
+      ['ref1', 'Reference, 2 reads'],
     ])
   })
 
@@ -122,14 +122,14 @@ describe('clusterAlleles', () => {
     expect(trio.clusters.has('mum1')).toBe(false)
     expect(planRowData(trio).mum1).toEqual({
       sample: 'mum',
-      allele: 'reference',
-      alleleHeading: 'reference, 3 reads',
+      allele: 'Reference',
+      alleleHeading: 'Reference, 3 reads',
     })
   })
 
   it('lists the reference first in grey, then the other alleles in a colour each', () => {
     expect([...p.alleleColors]).toEqual([
-      ['reference', '#9e9e9e'],
+      ['Reference', '#9e9e9e'],
       ['+12bp', '#8c564b'],
     ])
   })
