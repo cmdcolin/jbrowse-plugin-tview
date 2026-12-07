@@ -20,6 +20,7 @@ import {
   getReadNames,
   parseRead,
 } from './readLayout'
+import { realignReadEnds } from './realignEnds'
 import { findReferenceArrays, mergeArrays } from './repeats'
 
 import type { ArrayBlock } from './alleles'
@@ -330,9 +331,12 @@ export function planTviewMsa({
   sampleOf,
 }: PlanArgs): TviewPlan {
   const names = getReadNames(features, [REFERENCE])
-  const parsed = features
-    .map((f, i) => parseRead(f, names[i]!, sampleOf?.(i)))
-    .sort(byStart)
+  const reads = features.map((f, i) => parseRead(f, names[i]!, sampleOf?.(i)))
+  const parsed = (
+    sequence
+      ? realignReadEnds(reads, { seq: sequence.toUpperCase(), start }).reads
+      : reads
+  ).sort(byStart)
 
   // The reference is laid out as a row like any other, which is what lets it be
   // one of the alleles an array block squares up rather than a thing the block
