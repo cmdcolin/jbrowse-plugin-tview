@@ -333,22 +333,26 @@ function referenceRow(sequence: string, start: number): ReadLayout {
 }
 
 /**
- * The rows the reads are grouped by, when they differ from the rows drawn:
- * rows draw what each read's CIGAR aligns, and a read whose clipped or
- * mismatched end spells an indel other reads carry is grouped as carrying it
+ * The rows the reads are grouped by, when they differ from the rows drawn.
+ * Rows draw what each read's CIGAR aligns, and a read whose clipped or
+ * mismatched end spells an indel the drawn rows carry is grouped as carrying
+ * it. The indels are taken from the drawn rows once their insertion sites are
+ * settled, so a read given one only adds to a site the drawn rows keep.
  */
-function rowsToGroup<T>(
+function rowsToGroup(
   parsed: ReadLayout[],
+  drawn: ReturnType<typeof layOutRows>,
   referenceRead: ReadLayout,
   intervals: ReferenceArray[],
-  layOut: (reads: ReadLayout[]) => T,
+  layOut: (reads: ReadLayout[]) => ReturnType<typeof layOutRows>,
 ) {
   const { reads, realigned } = realignReadEnds(
     parsed,
     { seq: referenceRead.refChars, start: referenceRead.start },
     intervals,
+    drawn.anchored,
   )
-  return realigned.size ? layOut(reads.sort(byStart)) : undefined
+  return realigned.size ? layOut(reads.sort(byStart)) : drawn
 }
 
 /**
@@ -400,6 +404,7 @@ function layOutRows(
     }
   }
   return {
+    anchored,
     aligned: alignInsertionColumns(anchored, ownedByArray),
     arrays,
     ownedByArray,
@@ -432,14 +437,12 @@ export function planTviewMsa({
   const layOut = (reads: ReadLayout[]) =>
     layOutRows(reads, { referenceRead, intervals, start, end })
 
-  const { aligned, arrays, ownedByArray } = layOut(parsed)
+  const drawn = layOut(parsed)
+  const { aligned, arrays, ownedByArray } = drawn
   const arrayAnchors = expansionAnchors(parsed, intervals, start, end)
   const grouped = referenceRead
-    ? (rowsToGroup(parsed, referenceRead, intervals, layOut) ?? {
-        aligned,
-        arrays,
-      })
-    : { aligned, arrays }
+    ? rowsToGroup(parsed, drawn, referenceRead, intervals, layOut)
+    : drawn
 
   // With several arrays in view the subject is the one the rows disagree most
   // about, since ordering rows by two copy numbers at once is not a thing rows

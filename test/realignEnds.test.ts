@@ -190,3 +190,106 @@ describe('planTviewMsa with a read that clips a deletion', () => {
     expect(plan.clusters.get('clipped')).toBe(plan.clusters.get('d1'))
   })
 })
+
+describe('planTviewMsa with an insertion two runs of reads place apart', () => {
+  let seed = 5
+  const random = () =>
+    (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff
+  const reference = Array.from(
+    { length: 200 },
+    () => 'ACGT'[Math.floor(random() * 4)],
+  ).join('')
+  const at = 60
+  const inserted = 'TTGACCAGTCAA'
+  const hap = reference.slice(0, at) + inserted + reference.slice(at)
+  const feature = (name: string, start: number, CIGAR: string, seq: string) => {
+    const f = { name, start, CIGAR, seq }
+    return { get: (key: string) => f[key as keyof typeof f] }
+  }
+  const features = [
+    ...[0, 1, 2].map(i =>
+      feature(
+        `l${i}`,
+        10 + i,
+        `${at - 10 - i}M12I60M`,
+        hap.slice(10 + i, at + 72),
+      ),
+    ),
+    ...[0, 1, 2, 3].map(i =>
+      feature(
+        `r${i}`,
+        12 + i,
+        `${at - 10 - i}M12I58M`,
+        hap.slice(12 + i, at + 72),
+      ),
+    ),
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(i =>
+      feature(`ref${i}`, 15 + i, '120M', reference.slice(15 + i, 135 + i)),
+    ),
+    ...[0, 1, 2].map(i =>
+      feature(
+        `c${i}`,
+        20 + i,
+        `${at - 20 - i}M30S`,
+        hap.slice(20 + i, at + 30),
+      ),
+    ),
+  ]
+  const plan = planTviewMsa({
+    features,
+    refName: 'x',
+    start: 0,
+    end: 200,
+    sequence: reference,
+  })
+
+  it('names each allele for an insertion the drawn rows have a column for', () => {
+    const drawnSites = [...plan.layout.insWidths]
+      .filter(([, width]) => width > 0)
+      .map(([pos]) => `insertion:${pos}`)
+    const events = [...plan.alleleEvents.values()].filter(event =>
+      event.startsWith('insertion:'),
+    )
+    expect(events.length).toBeGreaterThan(0)
+    for (const event of events) {
+      expect(drawnSites).toContain(event)
+    }
+  })
+})
+
+describe('realignReadEnds beside a tandem array', () => {
+  const pre =
+    'GATTCGGTACTTGCAGGCTAATCGGTTACGCATGACTTGAGCTTAGCTGGATACCGTTGAGTCATGCG'
+  const gap = 'TGGACTTAGG'
+  const array = 'CA'.repeat(8)
+  const post = 'CTGATCGTTAGCAGGTCTAAGCTTGCATGGCATTCGATGCAGGTTCAGATCCTGAGTCAAG'
+  const at = 60
+  const reference = pre.slice(0, at) + 'TT' + gap + array + post
+  const expanded = pre.slice(0, at) + gap + 'CA' + array + post
+  const arrayStart = at + 2 + gap.length
+  const arrays = [{ start: arrayStart, end: arrayStart + array.length - 1 }]
+  const deletionCarriers = ['d1', 'd2'].map(name =>
+    read(
+      name,
+      5,
+      `${at - 5}M2D${gap.length}M2I${array.length + 20}M`,
+      expanded.slice(5, at + gap.length + 2 + array.length + 20),
+    ),
+  )
+
+  it('leaves a read whose compared bases run into the array', () => {
+    const clip = gap.length + array.length + 3
+    const clipped = read(
+      'c',
+      20,
+      `${at - 20}M${clip}S`,
+      expanded.slice(20, at + clip),
+    )
+    const { realigned } = realignReadEnds(
+      [...deletionCarriers, clipped],
+      { seq: reference, start: 0 },
+      arrays,
+    )
+    expect(realigned.size).toBe(0)
+  })
+})

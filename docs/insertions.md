@@ -68,10 +68,12 @@ Alu is headed `reference, 31 reads`.
 - Only sites spanned by at least half of the sample's reads count, so a few
   reads at the window's edge do not form a group.
 - A read whose alignment stops at an insertion or deletion two other reads
-  carry, and whose next 30 bases, soft clip included, match the sequence with
-  the event and not the reference, counts as carrying it. Short reads often end
-  this way, since an aligner clips or mismatches the bases past an indel near a
-  read's end rather than open a gap. The read is still drawn as aligned.
+  carry, and whose next bases, soft clip included, match the sequence with the
+  event and not the reference, counts as carrying it. Up to 30 bases past the
+  event are compared, all inside the window and outside any tandem array. Short
+  reads often end this way, since an aligner clips or mismatches the bases past
+  an indel near a read's end rather than open a gap. The read is still drawn as
+  aligned.
 - Each read joins the group whose alleles it contradicts least, with a site
   counting for more the more bases its event spans, so an Alu outweighs a
   scattered sequencing error.
