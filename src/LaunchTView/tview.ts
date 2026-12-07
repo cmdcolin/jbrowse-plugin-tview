@@ -318,47 +318,58 @@ export interface PlanArgs {
 }
 
 /**
- * Works out the shape of the alignment without materializing it. Everything
- * here is proportional to the sequence data, unlike the render, which is
- * proportional to rows x columns and can be far larger.
+ * The reference laid out as a row like any other, which is what lets it be one
+ * of the alleles an array block squares up rather than a thing the block has to
+ * be compared against afterwards.
  */
-export function planTviewMsa({
-  features,
-  refName,
-  start,
-  end,
-  sequence,
-  sampleOf,
-}: PlanArgs): TviewPlan {
-  const names = getReadNames(features, [REFERENCE])
-  const intervals = sequence
-    ? mergeArrays(findReferenceArrays(sequence, start))
-    : []
-  const reads = features.map((f, i) => parseRead(f, names[i]!, sampleOf?.(i)))
-  const parsed = (
-    sequence
-      ? realignReadEnds(
-          reads,
-          { seq: sequence.toUpperCase(), start },
-          intervals,
-        ).reads
-      : reads
-  ).sort(byStart)
+function referenceRow(sequence: string, start: number): ReadLayout {
+  return {
+    name: REFERENCE,
+    sample: REFERENCE,
+    start,
+    refChars: sequence.toUpperCase(),
+    insertions: new Map(),
+  }
+}
 
-  // The reference is laid out as a row like any other, which is what lets it be
-  // one of the alleles an array block squares up rather than a thing the block
-  // has to be compared against afterwards.
-  const referenceName = sequence ? REFERENCE : undefined
-  const referenceRead: ReadLayout | undefined = sequence
-    ? {
-        name: REFERENCE,
-        sample: REFERENCE,
-        start,
-        refChars: sequence.toUpperCase(),
-        insertions: new Map(),
-      }
-    : undefined
+/**
+ * The rows the reads are grouped by, when they differ from the rows drawn:
+ * rows draw what each read's CIGAR aligns, and a read whose clipped or
+ * mismatched end spells an indel other reads carry is grouped as carrying it
+ */
+function rowsToGroup<T>(
+  parsed: ReadLayout[],
+  referenceRead: ReadLayout,
+  intervals: ReferenceArray[],
+  layOut: (reads: ReadLayout[]) => T,
+) {
+  const { reads, realigned } = realignReadEnds(
+    parsed,
+    { seq: referenceRead.refChars, start: referenceRead.start },
+    intervals,
+  )
+  return realigned.size ? layOut(reads.sort(byStart)) : undefined
+}
 
+/**
+ * The rows as the alignment lays them out: insertions re-filed under the arrays
+ * that own them and normalized, tandem arrays squared into blocks, and inserted
+ * bases given columns of their own.
+ */
+function layOutRows(
+  parsed: ReadLayout[],
+  {
+    referenceRead,
+    intervals,
+    start,
+    end,
+  }: {
+    referenceRead?: ReadLayout
+    intervals: ReferenceArray[]
+    start: number
+    end: number
+  },
+) {
   const clipped = clipInsertions(
     referenceRead ? [referenceRead, ...parsed] : parsed,
     start,
@@ -382,15 +393,53 @@ export function planTviewMsa({
       })
     : normalized
   const arrays = buildArrayBlocks(anchored, intervals)
-  const arrayAnchors = expansionAnchors(parsed, intervals, start, end)
   const ownedByArray = new Set<number>()
   for (const array of arrays) {
     for (let pos = array.start; pos <= array.end; pos++) {
       ownedByArray.add(pos)
     }
   }
+  return {
+    aligned: alignInsertionColumns(anchored, ownedByArray),
+    arrays,
+    ownedByArray,
+  }
+}
 
-  const aligned = alignInsertionColumns(anchored, ownedByArray)
+/**
+ * Works out the shape of the alignment without materializing it. Everything
+ * here is proportional to the sequence data, unlike the render, which is
+ * proportional to rows x columns and can be far larger.
+ */
+export function planTviewMsa({
+  features,
+  refName,
+  start,
+  end,
+  sequence,
+  sampleOf,
+}: PlanArgs): TviewPlan {
+  const names = getReadNames(features, [REFERENCE])
+  const intervals = sequence
+    ? mergeArrays(findReferenceArrays(sequence, start))
+    : []
+  const parsed = features
+    .map((f, i) => parseRead(f, names[i]!, sampleOf?.(i)))
+    .sort(byStart)
+
+  const referenceName = sequence ? REFERENCE : undefined
+  const referenceRead = sequence ? referenceRow(sequence, start) : undefined
+  const layOut = (reads: ReadLayout[]) =>
+    layOutRows(reads, { referenceRead, intervals, start, end })
+
+  const { aligned, arrays, ownedByArray } = layOut(parsed)
+  const arrayAnchors = expansionAnchors(parsed, intervals, start, end)
+  const grouped = referenceRead
+    ? (rowsToGroup(parsed, referenceRead, intervals, layOut) ?? {
+        aligned,
+        arrays,
+      })
+    : { aligned, arrays }
 
   // With several arrays in view the subject is the one the rows disagree most
   // about, since ordering rows by two copy numbers at once is not a thing rows
@@ -413,7 +462,12 @@ export function planTviewMsa({
     subject,
     referenceName,
     arrayAnchors,
-    ...clusterAlleles(aligned, arrays, { start, end }, referenceName),
+    ...clusterAlleles(
+      grouped.aligned,
+      grouped.arrays,
+      { start, end },
+      referenceName,
+    ),
     samples: [
       ...new Set(
         features.map((_, i) => sampleOf?.(i)).filter(s => s !== undefined),

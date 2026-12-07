@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import { parseRead } from '../src/LaunchTView/readLayout'
 import { realignReadEnds } from '../src/LaunchTView/realignEnds'
+import { planTviewMsa } from '../src/LaunchTView/tview'
 
 const REF =
   'ACGTTGCAACGTAGCTTACGGATCCAGTACGGTCAATGCCTAGGATCACTTGAGCCATAGCAGTTCGACGTACCGTAAGTCTGCAATCCGTGACTAGGCTTACG'
@@ -58,7 +59,6 @@ describe('realignReadEnds', () => {
         '-'.repeat(DEL_LEN) +
         REF.slice(resume, resume + 15),
     )
-    expect(reads[2]!.query?.offset).toBe(0)
   })
 
   it('gives a clipped tail the insertion other reads carry', () => {
@@ -128,5 +128,65 @@ describe('realignReadEnds', () => {
     const { reads, realigned } = realignReadEnds([...insCarriers, own], ref)
     expect(realigned.size).toBe(0)
     expect(reads[2]!.insertions.get(DEL_AT)).toBe('GGG')
+  })
+
+  it('leaves a read that starts inside an insertion, which it cannot carry whole', () => {
+    const insCarriers = ['i1', 'i2'].map(name =>
+      read(name, 0, `${DEL_AT}M${INS.length}I20M`, INS_ALT.slice(0, 47)),
+    )
+    const inside = read(
+      'p',
+      DEL_AT,
+      '5S25M',
+      INS.slice(-5) + REF.slice(DEL_AT, DEL_AT + 25),
+    )
+    expect(realignReadEnds([...insCarriers, inside], ref).realigned.size).toBe(
+      0,
+    )
+  })
+
+  it('leaves a read whose compared bases run past the window', () => {
+    const insCarriers = ['i1', 'i2'].map(name =>
+      read(name, 0, `${DEL_AT}M${INS.length}I6M`, INS_ALT.slice(0, 33)),
+    )
+    const clipped = read('c', 0, `${DEL_AT}M12S`, INS_ALT.slice(0, DEL_AT + 12))
+    const window = { seq: REF.slice(0, DEL_AT + 6), start: 0 }
+    expect(
+      realignReadEnds([...insCarriers, clipped], window).realigned.size,
+    ).toBe(0)
+  })
+})
+
+describe('planTviewMsa with a read that clips a deletion', () => {
+  const feature = (name: string, start: number, CIGAR: string, seq: string) => {
+    const f = { name, start, CIGAR, seq }
+    return { get: (key: string) => f[key as keyof typeof f] }
+  }
+  const features = [
+    ...['d1', 'd2', 'd3', 'd4'].map(name =>
+      feature(name, 0, `${DEL_AT}M${DEL_LEN}D40M`, ALT.slice(0, 60)),
+    ),
+    feature('clipped', 0, `${DEL_AT}M12S`, ALT.slice(0, DEL_AT + 12)),
+    ...['r1', 'r2', 'r3', 'r4', 'r5'].map(name =>
+      feature(name, 0, '60M', REF.slice(0, 60)),
+    ),
+  ]
+  const plan = planTviewMsa({
+    features,
+    refName: 'chr1',
+    start: 0,
+    end: 60,
+    sequence: REF.slice(0, 60),
+  })
+
+  it('draws the read as its CIGAR aligns it, ending at the clip', () => {
+    const row = plan.reads.find(r => r.name === 'clipped')!
+    expect(row.refChars).toBe(REF.slice(0, DEL_AT))
+  })
+
+  it('groups the read with the reads carrying the deletion', () => {
+    expect(plan.alleles.get('clipped')).toBe(plan.alleles.get('d1'))
+    expect(plan.alleles.get('d1')).not.toBe(plan.alleles.get('r1'))
+    expect(plan.clusters.get('clipped')).toBe(plan.clusters.get('d1'))
   })
 })

@@ -1,23 +1,13 @@
 /**
- * Reads that carry an indel near one of their ends often do not say so in
- * their CIGAR: the aligner soft-clips the bases past the event, or runs them on
- * against the reference as mismatches, since a gap a few bases from the end
- * costs more than either. Such a read groups with the reference, or with
- * nothing, while its bases spell the other allele.
- *
- * Each indel that at least two reads carry is a candidate. A read whose
- * alignment stops at a candidate it lacks, and whose next bases, soft clip
- * included, match the haplotype with the indel and clearly not the reference,
- * is rewritten to carry it, those bases aligned past it. Only a short stretch
- * past the event is compared and laid, so a read's own indels further on are
- * never reached. Candidates in a tandem array are left to the array blocks.
+ * A read whose alignment stops at an indel other reads carry, its next bases
+ * (soft clip included) spelling that indel's haplotype rather than the
+ * reference, is given the indel, so it groups with the reads carrying it.
  */
 import { ABSENT, SPANNED_GAP, queryIndexAt } from './readLayout'
 
 import type { ReadLayout, ReadQuery } from './readLayout'
 
 const MIN_EVENT_READS = 2
-const MIN_COMPARED = 4
 const MAX_ALT_MISMATCHES = 2
 const MAX_ALT_MISMATCH_RATE = 0.1
 const MIN_IMPROVEMENT = 2
@@ -151,7 +141,9 @@ function carriesLike({ read, deletions }: Shape, indel: Indel) {
 function mismatches(length: number, base: Lookup, expected: Lookup) {
   let count = 0
   for (let i = 0; i < length; i++) {
-    if (base(i) !== expected(i)) {
+    const b = base(i)
+    const e = expected(i)
+    if (b !== 'N' && e !== 'N' && b !== e) {
       count++
     }
   }
@@ -159,153 +151,169 @@ function mismatches(length: number, base: Lookup, expected: Lookup) {
 }
 
 /**
- * How many fewer mismatches the read's bases have against the haplotype with
- * the indel than against the reference, counted where both are known, or 0
- * unless that haplotype explains them well and clearly better
+ * How many fewer mismatches the bases have against the haplotype with the
+ * indel than against the reference, or 0 unless that haplotype explains them
+ * well and clearly better. A stretch running past the window is not judged.
  */
 function judge(length: number, base: Lookup, onRef: Lookup, onAlt: Lookup) {
-  const compared = Array.from({ length }, (_, i) => i).filter(
-    i =>
-      base(i) !== 'N' &&
-      onRef(i) !== undefined &&
-      onAlt(i) !== undefined &&
-      onRef(i) !== 'N' &&
-      onAlt(i) !== 'N',
+  const inWindow = Array.from({ length }, (_, i) => i).every(
+    i => onRef(i) !== undefined && onAlt(i) !== undefined,
   )
-  const at = (lookup: Lookup) => (k: number) => lookup(compared[k]!)
-  const n = compared.length
-  const alt = mismatches(n, at(base), at(onAlt))
-  const improvement = mismatches(n, at(base), at(onRef)) - alt
-  return n >= MIN_COMPARED &&
+  const alt = mismatches(length, base, onAlt)
+  const improvement = mismatches(length, base, onRef) - alt
+  return inWindow &&
     alt <=
-      Math.min(MAX_ALT_MISMATCHES, Math.floor(MAX_ALT_MISMATCH_RATE * n)) &&
+      Math.min(
+        MAX_ALT_MISMATCHES,
+        Math.floor(MAX_ALT_MISMATCH_RATE * length),
+      ) &&
     improvement >= MIN_IMPROVEMENT
     ? improvement
     : 0
 }
 
-/** the read's next bases past the indel's start, laid on the haplotype carrying it */
+/** the bases of the haplotype carrying the indel, onward from its start */
+const altOnward =
+  ({ pos, deleted, inserted }: Indel, ref: Reference) =>
+  (j: number) =>
+    j < inserted.length
+      ? inserted[j]
+      : refAt(ref, pos + deleted + j - inserted.length)
+
+/** the bases of the haplotype carrying the indel, backward from its end */
+const altBackward =
+  ({ pos, inserted }: Indel, ref: Reference) =>
+  (k: number) =>
+    k < inserted.length
+      ? inserted[inserted.length - 1 - k]
+      : refAt(ref, pos - 1 - (k - inserted.length))
+
+/** the read is anchored before the indel and its alignment stops at it */
+const stopsAt = ({ read, first, last }: Shape, { pos, deleted }: Indel) =>
+  first <= pos - MIN_ANCHOR &&
+  last <= pos + deleted + END_SLACK_BP &&
+  isBase(charAt(read, pos - 1))
+
+/** the read is anchored after the indel and its alignment starts at it */
+const startsAt = ({ read, first, last }: Shape, { pos, deleted }: Indel) =>
+  last >= pos + deleted + MIN_ANCHOR &&
+  first >= pos - END_SLACK_BP &&
+  isBase(charAt(read, pos + deleted))
+
 function realignTail(
-  { read, query, first, last }: Shape,
+  shape: Shape,
   indel: Indel,
   ref: Reference,
 ): Realigned | undefined {
+  const { read, query } = shape
   const { pos, deleted, inserted } = indel
-  if (
-    first > pos - MIN_ANCHOR ||
-    last > pos + deleted + END_SLACK_BP ||
-    !isBase(charAt(read, pos - 1))
-  ) {
-    return undefined
-  }
-  const from = queryIndexAt(read, query, pos)
-  const stretch = query.seq.slice(from, from + inserted.length + STRETCH_BP)
-  const improvement = judge(
-    stretch.length,
-    j => stretch[j],
-    j => refAt(ref, pos + j),
-    j =>
-      j < inserted.length
-        ? inserted[j]
-        : refAt(ref, pos + deleted + j - inserted.length),
-  )
-  if (!improvement) {
-    return undefined
-  }
-  const ins = stretch.slice(0, inserted.length)
+  const from = stopsAt(shape, indel)
+    ? queryIndexAt(read, query, pos)
+    : undefined
+  const stretch =
+    from === undefined
+      ? ''
+      : query.seq.slice(from, from + inserted.length + STRETCH_BP)
+  const improvement =
+    stretch.length >= inserted.length + MIN_ANCHOR
+      ? judge(
+          stretch.length,
+          j => stretch[j],
+          j => refAt(ref, pos + j),
+          altOnward(indel, ref),
+        )
+      : 0
   const insertions = new Map([...read.insertions].filter(([at]) => at < pos))
-  const counts = new Map([...query.inserted].filter(([at]) => at < pos))
-  if (ins) {
-    insertions.set(pos, ins)
-    counts.set(pos, ins.length)
+  if (inserted) {
+    insertions.set(pos, stretch.slice(0, inserted.length))
   }
-  return {
-    improvement,
-    read: {
-      ...read,
-      refChars:
-        read.refChars.slice(0, pos - read.start) +
-        SPANNED_GAP.repeat(deleted) +
-        stretch.slice(ins.length),
-      insertions,
-      query: { ...query, inserted: counts },
-    },
-  }
+  return improvement
+    ? {
+        improvement,
+        read: {
+          name: read.name,
+          sample: read.sample,
+          start: read.start,
+          refChars:
+            read.refChars.slice(0, pos - read.start) +
+            SPANNED_GAP.repeat(deleted) +
+            stretch.slice(inserted.length),
+          insertions,
+        },
+      }
+    : undefined
 }
 
-/** the read's bases before the indel's end, laid on the haplotype carrying it */
 function realignHead(
-  { read, query, first, last }: Shape,
+  shape: Shape,
   indel: Indel,
   ref: Reference,
 ): Realigned | undefined {
+  const { read, query } = shape
   const { pos, deleted, inserted } = indel
   const resume = pos + deleted
-  if (
-    last < resume + MIN_ANCHOR ||
-    first < pos - END_SLACK_BP ||
-    !isBase(charAt(read, resume))
-  ) {
-    return undefined
-  }
-  const to = queryIndexAt(read, query, resume)
-  const from = Math.max(0, to - inserted.length - STRETCH_BP)
-  const stretch = query.seq.slice(from, to)
-  const back = (k: number) => stretch[stretch.length - 1 - k]
-  const improvement = judge(
-    stretch.length,
-    back,
-    k => refAt(ref, resume - 1 - k),
-    k =>
-      k < inserted.length
-        ? inserted[inserted.length - 1 - k]
-        : refAt(ref, pos - 1 - (k - inserted.length)),
-  )
-  if (!improvement) {
-    return undefined
-  }
-  const ins = stretch.slice(Math.max(0, stretch.length - inserted.length))
-  const placed = stretch.length - ins.length
+  const to = startsAt(shape, indel)
+    ? queryIndexAt(read, query, resume)
+    : undefined
+  const stretch =
+    to === undefined
+      ? ''
+      : query.seq.slice(Math.max(0, to - inserted.length - STRETCH_BP), to)
+  const placed = stretch.length - inserted.length
+  const improvement =
+    placed >= MIN_ANCHOR
+      ? judge(
+          stretch.length,
+          k => stretch[stretch.length - 1 - k],
+          k => refAt(ref, resume - 1 - k),
+          altBackward(indel, ref),
+        )
+      : 0
   const insertions = new Map(
     [...read.insertions].filter(([at]) => at >= resume),
   )
-  const counts = new Map([...query.inserted].filter(([at]) => at >= resume))
-  if (ins) {
-    insertions.set(pos, ins)
-    counts.set(pos, ins.length)
+  if (inserted) {
+    insertions.set(pos, stretch.slice(placed))
   }
-  return {
-    improvement,
-    read: {
-      ...read,
-      start: pos - placed,
-      refChars:
-        stretch.slice(0, placed) +
-        SPANNED_GAP.repeat(deleted) +
-        read.refChars.slice(resume - read.start),
-      insertions,
-      query: { ...query, offset: from, inserted: counts },
-    },
-  }
+  return improvement
+    ? {
+        improvement,
+        read: {
+          name: read.name,
+          sample: read.sample,
+          start: pos - placed,
+          refChars:
+            stretch.slice(0, placed) +
+            SPANNED_GAP.repeat(deleted) +
+            read.refChars.slice(resume - read.start),
+          insertions,
+        },
+      }
+    : undefined
 }
 
+const best = (realignments: (Realigned | undefined)[]) =>
+  realignments.reduce<Realigned | undefined>(
+    (found, next) =>
+      next && (!found || next.improvement > found.improvement) ? next : found,
+    undefined,
+  )
+
 function realignRead(shape: Shape, indels: Indel[], ref: Reference) {
-  return indels
-    .filter(indel => !carriesLike(shape, indel))
-    .flatMap(indel => [
-      realignTail(shape, indel, ref),
-      realignHead(shape, indel, ref),
-    ])
-    .reduce<Realigned | undefined>(
-      (best, next) =>
-        next && (!best || next.improvement > best.improvement) ? next : best,
-      undefined,
-    )?.read
+  return best(
+    indels
+      .filter(indel => !carriesLike(shape, indel))
+      .flatMap(indel => [
+        realignTail(shape, indel, ref),
+        realignHead(shape, indel, ref),
+      ]),
+  )?.read
 }
 
 /**
- * The reads, each one whose end spells an indel other reads carry rewritten to
- * carry it, and the names of those rewritten
+ * The reads, each one whose end spells an indel other reads carry given it, and
+ * the names of those given one. A read given one keeps no query, since its row
+ * no longer spells the read as aligned.
  */
 export function realignReadEnds(
   reads: ReadLayout[],

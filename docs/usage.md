@@ -20,7 +20,9 @@ retrying can help. Besides the 20,000bp limit, an alignment is refused past 25
 million cells (rows times columns), since every read is a full-width row.
 
 The view draws what each read's CIGAR aligns. Soft-clipped bases are left out,
-so a read whose insertion or deletion the aligner clipped ends at the clip.
+so a read whose insertion or deletion the aligner clipped ends at the clip. It
+is still [grouped](insertions.md#reads-grouped-by-allele) with the reads that
+carry the event when its clipped bases spell it.
 
 ## The view's menu
 
