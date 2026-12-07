@@ -47,19 +47,18 @@ const CONFIG_PORT = 9000
 
 const VIEWPORT = { width: 1400, height: 1100, deviceScaleFactor: 2 }
 
-// The CSS width every figure is taken at, so a label is the same size in each
-// once a page scales them to its column. A figure that reads base letters
-// keeps its column width and is as wide as its columns need.
-const FIGURE_WIDTH = 1200
+// The CSS width every figure is taken at: about GitHub's README column, so a
+// page shows a figure near its own size rather than shrunk to fit. A figure
+// that reads base letters keeps its column width and is as wide as its
+// columns need.
+const FIGURE_WIDTH = 860
 
-// The figure's text: the tview's text style, and the genome view above it set
-// to the same family with its labels at the tview's small size
 const FIGURE_FONT = 'Helvetica, Arial, sans-serif'
 const FIGURE_TEXT_SIZE = 13
-const FIGURE_SMALL_TEXT = `${FIGURE_TEXT_SIZE * 0.8}px`
 
-// Past this many reads a figure leaves the read names out: cut to fit a
-// column they are unreadable, and the sample bands carry the counts
+// Past this many reads a figure leaves the read names out, as does one that
+// sets `readNames: false`: cut to fit a column they are unreadable, and the
+// sample bands carry the counts
 const READ_NAME_LIMIT = 40
 
 // Every figure is grown from VIEWPORT to whatever its alignment needs, and this
@@ -237,27 +236,6 @@ function configOnPort(config, port) {
     : { config: path.relative('.test-jbrowse', copy), copy }
 }
 
-/**
- * The part of the window from the top of the view `from` names, `lgv` or
- * `tview`, to the bottom of the tview: a figure of the views without the app
- * bar, or of the tview alone.
- */
-function clipFrom(page, from) {
-  return page.evaluate(from => {
-    const rect = id =>
-      document
-        .querySelector(`[data-testid="view-container-${id}"]`)
-        .getBoundingClientRect()
-    const top = rect(from).top
-    return {
-      x: 0,
-      y: top,
-      width: innerWidth,
-      height: rect('tview').bottom - top,
-    }
-  }, from)
-}
-
 async function capture(page, figure, { port, config }) {
   console.log(`\n[${figure.name}] ${figure.loc}`)
   // each figure sizes the window to itself below, so start from the same one
@@ -278,55 +256,10 @@ async function capture(page, figure, { port, config }) {
     { timeout: 600_000, polling: 1000 },
   )
 
-  // the genome view's navigation bar is for whoever opens the link, and a
-  // figure has no use for it
-  if (figure.hideGenomeHeader ?? true) {
-    await page.evaluate(() => {
-      window.JBrowseSession.views.find(v => v.id === 'lgv').setHideHeader(true)
-    })
-  }
-
-  await page.addStyleTag({
-    content:
-      [
-        '[data-testid^="view-container-"] > :first-child',
-        '[data-testid^="band_chip_"]',
-        '[data-testid="lgv-mini-controls"]',
-        '[data-testid="track-control-height"]',
-        '[data-testid="vertical-scrollbar"]',
-        '[data-testid="resize-all-tracks"]',
-        ...(figure.legend ? [] : ['[data-testid="annotation-legend"]']),
-      ].join(', ') + ' { display: none !important }',
-  })
-  await page.addStyleTag({
-    content: `
-      [data-testid^="view-container-"] {
-        padding: 0 !important;
-        background: #fff !important;
-        box-shadow: none !important;
-      }
-      [data-testid="view-container-tview"] [role="separator"] {
-        background: transparent !important;
-      }
-      [data-testid="view-container-lgv"] * {
-        font-family: ${FIGURE_FONT} !important;
-      }
-      [data-testid="view-container-lgv"] text,
-      [data-testid="rubberband_controls"] div,
-      [data-testid^="refLabel-"] {
-        font-size: ${FIGURE_SMALL_TEXT} !important;
-        font-weight: 400 !important;
-      }
-    `,
-  })
   await page.evaluate(
     ({ legend, family, size }) => {
-      const { views } = window.JBrowseSession
-      views.find(v => v.id === 'lgv').setTrackLabels('hidden')
-      const tview = views.find(v => v.type === 'TView')
-      tview.setHideHeader(true)
+      const tview = window.JBrowseSession.views.find(v => v.type === 'TView')
       tview.setLegendShown(legend)
-      tview.setTrackLabelsShown(false)
       tview.setText({ family, size })
     },
     { legend: !!figure.legend, family: FIGURE_FONT, size: FIGURE_TEXT_SIZE },
@@ -334,10 +267,10 @@ async function capture(page, figure, { port, config }) {
 
   const minRows = figure.minRowsPerColumn ?? MIN_ROWS_PER_COLUMN
   const report = await page.evaluate(
-    ({ minRows, READ_NAME_LIMIT }) => {
+    ({ minRows, readNames, READ_NAME_LIMIT }) => {
       const view = window.JBrowseSession.views.find(v => v.type === 'TView')
       const rows = view.rowSequences.length
-      if (rows > READ_NAME_LIMIT) {
+      if (!readNames || rows > READ_NAME_LIMIT) {
         view.setLabelsShown(false)
         view.setTreeAreaWidth(undefined)
       }
@@ -365,7 +298,7 @@ async function capture(page, figure, { port, config }) {
         showsLetters: view.showMsaLetters,
       }
     },
-    { minRows, READ_NAME_LIMIT },
+    { minRows, readNames: figure.readNames ?? true, READ_NAME_LIMIT },
   )
   console.log(
     `  ${report.rows} rows x ${report.columns} columns` +
@@ -484,9 +417,6 @@ async function capture(page, figure, { port, config }) {
   fs.mkdirSync(path.dirname(figure.out), { recursive: true })
   await page.screenshot({
     path: figure.out,
-    clip: await clipFrom(page, figure.from ?? 'lgv'),
-    // the default for a clip resizes the page to take it, and the views redraw
-    // empty while they lay themselves out again
     captureBeyondViewport: false,
   })
   console.log(`  wrote ${figure.out}`)

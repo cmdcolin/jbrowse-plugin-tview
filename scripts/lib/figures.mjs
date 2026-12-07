@@ -44,11 +44,9 @@ function giab(figure) {
 const LETTERS = {
   letters: true,
   colWidth: 10,
-  rowHeight: 10,
+  rowHeight: 12,
   view: { treeAreaWidth: 120, consensusInGaps: false },
   genomeTrackHeight: 260,
-  hideGenomeHeader: true,
-  from: 'lgv',
 }
 
 // Windows are the array plus a short flank: a row has to span the array end to
@@ -65,7 +63,7 @@ export const REPEAT_FIGURES = [
     refName: 'X',
     tracks: ALL,
     colWidth: 6,
-    rowHeight: 8,
+    rowHeight: 11,
   },
   {
     name: 'htt',
@@ -75,7 +73,7 @@ export const REPEAT_FIGURES = [
     refName: '4',
     tracks: ALL,
     colWidth: 6,
-    rowHeight: 8,
+    rowHeight: 11,
   },
   {
     name: 'atxn3',
@@ -85,7 +83,7 @@ export const REPEAT_FIGURES = [
     refName: '14',
     tracks: ALL,
     colWidth: 7,
-    rowHeight: 8,
+    rowHeight: 11,
   },
   {
     // one sample of the trio above, whose two alleles are far enough apart to
@@ -94,7 +92,7 @@ export const REPEAT_FIGURES = [
     label: 'ATXN3, HG004',
     blurb: 'the mother alone: 8 copies in half the reads, 21 in the rest',
     out: 'img/repeat-atxn3-hg004.png',
-    loc: 'chr14:92,537,335..92,537,400',
+    loc: 'chr14:92,537,349..92,537,384',
     refName: '14',
     tracks: ['HG004'],
     ...LETTERS,
@@ -109,11 +107,10 @@ export const REPEAT_FIGURES = [
     refName: '19',
     tracks: ['HG003'],
     colWidth: 1,
-    width: 2000,
     // the `n` panel holds three digits only at this height or below
     rowHeight: 16,
-    // sixteen rows leave room for the read names
     view: {},
+    readNames: false,
   },
 ].map(figure => giab({ ...figure, showsCopies: true }))
 
@@ -137,8 +134,6 @@ export const INSERTION_FIGURES = [
     tracks: ['HG002'],
     rowHeight: 8,
     genomeTrackHeight: 160,
-    hideGenomeHeader: true,
-    from: 'lgv',
   },
   {
     ...ALU,
@@ -146,8 +141,7 @@ export const INSERTION_FIGURES = [
     out: 'img/insertion-alu-trio.png',
     blurb: 'a band per sample: the son and the father have it, the mother not',
     tracks: ALL,
-    rowHeight: 5,
-    from: 'tview',
+    rowHeight: 8,
   },
   {
     // 50bp that repeat the reference bases after them, which the GIAB HG002 SV
@@ -158,7 +152,7 @@ export const INSERTION_FIGURES = [
     out: 'img/insertion-50bp.png',
     blurb:
       'a 50bp insertion in about half the reads, every inserted base drawn',
-    loc: 'chr1:18,094,785..18,094,850',
+    loc: 'chr1:18,094,801..18,094,830',
     refName: '1',
     tracks: ['HG002'],
     ...LETTERS,
@@ -189,7 +183,5 @@ export const LOCAL_FIGURES = [
     rowHeight: 15,
     minRowsPerColumn: 1,
     view: { treeAreaWidth: 220 },
-    hideGenomeHeader: true,
-    from: 'tview',
   },
 ]

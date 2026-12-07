@@ -63,23 +63,24 @@ The figures share these settings:
   for inserted columns once there are 20 rows. react-msaview's gap threshold is
   set to the percentage that means one row for the number of rows, because a
   column takes the same width whether 124 rows use it or one does.
-- **A figure has none of the app's controls.** The harness hides JBrowse's menu
-  bar, view title bars and view frames, the genome view's header, band chips,
-  track labels, zoom buttons, scrollbar and resize handles, and the tview's
-  toolbar, track labels, resize handles and legend. A figure whose legend is its
-  only key, such as the modification % scale, sets `legend: true`.
+- **A figure is the whole window**, the app's menu bar, view headers, toolbars
+  and track labels included. The tview's legend is collapsed, since the allele
+  headings beside the rows say the same, and it otherwise covers the last
+  columns. A figure whose legend is its only key, such as the modification %
+  scale, sets `legend: true`.
 - **Text is set at a 13px base** in Helvetica or Arial, through react-msaview's
-  text style: 10.4px for ticks and sample names, 13px for headings and bracket
-  labels. The genome view's ruler, axis and chromosome name take the same family
-  at 10.4px. The app uses an 11px base.
-- **Figures are 1200px wide**, so a label is the same size in each once a page
-  scales them to its column, and the column width is fitted to that. The
-  base-level figures (`letters: true`) keep their column width so the letters
-  draw, and are as wide as their columns need. ABCA7 is 2000px.
-- **Read names are left out past 40 reads**, where cut to fit a column they are
-  unreadable; the sample bands carry the counts. In a smaller figure the label
-  column is 220px in the low-zoom figures and 120px in the base-level ones, so
-  long names are cut in the middle.
+  text style. The app uses an 11px base. Text drawn in a row (allele headings,
+  copy counts, residue letters) is capped by the row height, so a figure whose
+  text should be legible has rows of 11px or more.
+- **Figures are 860px wide**, about GitHub's README column, so a page shows them
+  near their own size instead of shrinking them, and the column width is fitted
+  to that. The base-level figures (`letters: true`) keep their column width so
+  the letters draw, and are as wide as their columns need, so their windows are
+  kept to a few bases either side of the event.
+- **Read names are left out past 40 reads**, or with `readNames: false`, where
+  cut to fit a column they are unreadable; the sample bands carry the counts. In
+  a smaller figure the label column is 220px in the low-zoom figures and 120px
+  in the base-level ones, so long names are cut in the middle.
 - **The base-level figures set `consensusInGaps: false`**, so an inserted base
   is drawn as its letter. The view's default draws a dot on purple for an
   inserted base that matches the other reads.
