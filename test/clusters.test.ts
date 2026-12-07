@@ -97,12 +97,12 @@ describe('clusterAlleles', () => {
         end: 27,
         label: '+12bp after chr1:15',
         mark: 'bracket',
-        color: '#8c564b',
+        color: '#9467bd',
       },
-      { start: 16, end: 27, mark: 'band', color: '#8c564b33' },
+      { start: 16, end: 27, mark: 'band', color: '#9467bd33' },
     ])
     expect(planLandmarks(p)).toEqual([
-      { refName: 'chr1', start: 15, end: 15, color: '#8c564b' },
+      { refName: 'chr1', start: 15, end: 15, color: '#9467bd' },
     ])
   })
 
@@ -130,7 +130,7 @@ describe('clusterAlleles', () => {
   it('lists the reference first in grey, then the other alleles in a colour each', () => {
     expect([...p.alleleColors]).toEqual([
       ['Reference', '#9e9e9e'],
-      ['+12bp', '#8c564b'],
+      ['+12bp', '#9467bd'],
     ])
   })
 
@@ -157,10 +157,10 @@ describe('clusterAlleles', () => {
       sequence,
     })
     expect(planLandmarks(repeat)).toEqual([
-      { refName: 'chr1', start: 10, end: 10, color: '#8c564b' },
+      { refName: 'chr1', start: 10, end: 10, color: '#9467bd' },
     ])
     expect(planHighlights(repeat).filter(h => h.mark === 'band')).toEqual([
-      { start: 23, end: 31, mark: 'band', color: '#8c564b33' },
+      { start: 23, end: 31, mark: 'band', color: '#9467bd33' },
     ])
   })
 
