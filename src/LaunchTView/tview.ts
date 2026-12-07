@@ -331,10 +331,17 @@ export function planTviewMsa({
   sampleOf,
 }: PlanArgs): TviewPlan {
   const names = getReadNames(features, [REFERENCE])
+  const intervals = sequence
+    ? mergeArrays(findReferenceArrays(sequence, start))
+    : []
   const reads = features.map((f, i) => parseRead(f, names[i]!, sampleOf?.(i)))
   const parsed = (
     sequence
-      ? realignReadEnds(reads, { seq: sequence.toUpperCase(), start }).reads
+      ? realignReadEnds(
+          reads,
+          { seq: sequence.toUpperCase(), start },
+          intervals,
+        ).reads
       : reads
   ).sort(byStart)
 
@@ -363,9 +370,6 @@ export function planTviewMsa({
   // before anything is measured or laid out — see reanchorInsertions. Both
   // steps below read the re-anchored reads, so an insertion the array took over
   // is rendered inside its block and not also as a column of its own.
-  const intervals = sequence
-    ? mergeArrays(findReferenceArrays(sequence, start))
-    : []
   const normalized = normalizeInsertions(
     reanchorInsertions(clipped, intervals),
     intervals,
