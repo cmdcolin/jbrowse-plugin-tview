@@ -38,7 +38,7 @@ function handBuilt(overrides: Partial<TviewPlanResult> = {}): TviewPlanResult {
   return {
     msa: `>${REFERENCE}\n${REFERENCE_ROW}\n>read\n${READ_ROW}\n`,
     rowData: {
-      [REFERENCE]: { sample: REFERENCE, copies: 4 },
+      [REFERENCE]: { alleleHeading: REFERENCE, copies: 4 },
       read: { sample: 'HG002', copies: 5 },
     },
     highlights: [
@@ -98,27 +98,35 @@ beforeEach(() => {
 })
 
 describe('a view from a bare init', () => {
-  it('bands rows by sample, the reference first, and orders by copies', async () => {
+  it('bands rows by sample under labels running up, the reference first, and orders by copies', async () => {
     const model = await loaded()
     expect(model.facet).toEqual({
       field: 'sample',
-      sort: [REFERENCE, 'HG002'],
+      sort: ['', 'HG002'],
+      labelDirection: 'up',
     })
     expect(model.rows).toEqual({
-      sort: [{ field: 'copies', order: 'descending' }, { field: 'cluster' }],
+      sort: [
+        REFERENCE,
+        { field: 'copies', order: 'descending' },
+        { field: 'cluster' },
+      ],
     })
     expect(model.rowPanels.map(p => p.mark)).toEqual(['bar', 'text'])
+    expect(model.rowNames).toEqual([REFERENCE, 'read'])
+    expect(
+      model.resolvedClades.map(({ label, labelDirection }) => ({
+        label,
+        labelDirection,
+      })),
+    ).toEqual([{ label: 'HG002', labelDirection: 'up' }])
     expect(JSON.parse(model.data.treeMetadata!)).toEqual(handBuilt().rowData)
   })
 
   it('keeps file order and draws no copy panel without a subject array', async () => {
     fetchPlan.mockResolvedValue(handBuilt({ hasSubject: false }))
     const model = await loaded()
-    expect(model.facet).toEqual({
-      field: 'sample',
-      sort: [REFERENCE, 'HG002'],
-    })
-    expect(model.rows).toEqual({ sort: [{ field: 'cluster' }] })
+    expect(model.rows).toEqual({ sort: [REFERENCE, { field: 'cluster' }] })
     expect(model.rowPanels).toHaveLength(0)
   })
 

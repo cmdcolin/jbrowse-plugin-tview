@@ -431,7 +431,7 @@ describe('planTviewMsa on a reference tandem array', () => {
 
   it('gives each row its copies and allele length in the row table', () => {
     expect(planRowData(plan)).toEqual({
-      [REFERENCE]: { sample: REFERENCE, copies: 10, alleleBp: 30 },
+      [REFERENCE]: { alleleHeading: REFERENCE, copies: 10, alleleBp: 30 },
       expanded_early: { copies: 14, alleleBp: 42 },
       expanded_late: { copies: 14, alleleBp: 42 },
       reference_length: { copies: 10, alleleBp: 30 },
@@ -563,9 +563,9 @@ describe('the row table', () => {
     sampleOf: i => samples[i],
   })
 
-  it('names each row by its sample, the reference by its own', () => {
+  it('names each row by its sample, and heads the reference, which has none', () => {
     expect(planRowData(plan)).toEqual({
-      [REFERENCE]: { sample: REFERENCE },
+      [REFERENCE]: { alleleHeading: REFERENCE },
       read_1: { sample: 'HG002 (son)' },
       shared_2: { sample: 'HG003' },
       shared: { sample: 'HG002 (son)' },

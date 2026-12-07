@@ -505,26 +505,30 @@ function alleleHeadings(
 /**
  * What each row is, keyed by its name: the sample it came from, its allele
  * group within the sample and, where there is a subject array, the copies it
- * carries there and their length in bp.
+ * carries there and their length in bp. The reference belongs to no sample, so
+ * it sits in no sample's band, and its allele heading names it: a band one row
+ * tall has no room for a label running up its bar.
  */
 export function planRowData({
   reads,
   subject,
   clusters,
   alleles,
+  referenceName,
 }: TviewPlan): RowDataInput {
   const headings = alleleHeadings(reads, clusters, alleles, subject)
   return Object.fromEntries(
     reads.map(({ name, sample }) => {
+      const isReference = name === referenceName
       const copies = subject?.copiesByName.get(name)
       const alleleBp = subject?.lengthByName.get(name)
       const cluster = clusters.get(name)
       const allele = alleles.get(name)
-      const alleleHeading = headings.get(name)
+      const alleleHeading = isReference ? REFERENCE : headings.get(name)
       return [
         name,
         {
-          ...(sample === undefined ? {} : { sample }),
+          ...(sample === undefined || isReference ? {} : { sample }),
           ...(cluster === undefined ? {} : { cluster }),
           ...(allele === undefined ? {} : { allele }),
           ...(alleleHeading === undefined ? {} : { alleleHeading }),

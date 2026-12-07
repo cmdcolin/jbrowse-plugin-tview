@@ -85,6 +85,7 @@ describe('clusterAlleles', () => {
       'alleleHeading' in row ? [[name, row.alleleHeading]] : [],
     )
     expect(headings).toEqual([
+      [REFERENCE, REFERENCE],
       ['ins1', '+12bp, 3 reads'],
       ['ref1', 'Reference, 2 reads'],
     ])
