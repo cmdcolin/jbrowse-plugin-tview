@@ -140,7 +140,7 @@ describe('a view from a bare init', () => {
       fill: { field: 'letter', scheme: 'jbrowse_dna' },
       color: undefined,
     })
-    expect(model.rowHeight).toBe(12)
+    expect(model.rowHeight).toBe(14)
     expect(model.labelsAlign).toBe('right')
   })
 
