@@ -68,6 +68,11 @@ The figures share these settings:
   headings beside the rows say the same, and it otherwise covers the last
   columns. A figure whose legend is its only key, such as the modification %
   scale, sets `legend: true`.
+- **The browser has a pointer that hovers**, so the controls react-msaview shows
+  only on hover, such as each track label's hide and menu buttons, are left out,
+  as on a desktop. Headless Chrome otherwise reports none, and
+  `page.setViewport` takes it away again, so the harness sizes the window
+  instead.
 - **Text is set at a 13px base** in Helvetica or Arial, through react-msaview's
   text style. The app uses an 11px base. Text drawn in a row (allele headings,
   copy counts, residue letters) is capped by the row height, so a figure whose
