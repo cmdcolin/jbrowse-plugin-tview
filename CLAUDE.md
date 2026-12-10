@@ -15,9 +15,6 @@ Commands, figures and demos: `docs/development.md`.
   refuses.
 - Read the load's brackets from `transientHighlights['tview-load']`;
   `highlights` holds only what a reader added.
-- **Keep `typescript` on 6.x while `typescript-eslint` caps it** (8.68.0:
-  `<6.1.0`). On 7, `tsc` passes but `pnpm lint` dies at import, and `preversion`
-  runs lint, so a release is blocked.
 
 ## Figures
 
