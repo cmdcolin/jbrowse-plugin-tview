@@ -43,7 +43,7 @@ const JBROWSE = 'https://jbrowse.org/code/jb2/main/index.html'
  *
  * That is the whole reason to host it rather than to link a config on
  * raw.githubusercontent and a bundle on a CDN: jbrowse-web asks the visitor to
- * confirm a **cross origin** config naming a UMD plugin, and rightly so, but
+ * confirm a **cross origin** config that names a plugin by url, and rightly so, but
  * that put a dialog headed "Warning" between a README link and anything
  * rendering. Served from jbrowse.org the question does not arise.
  *
@@ -59,7 +59,7 @@ const HOSTED_CONFIG_URL = '/demos/tview/config.json'
 function hostedConfig() {
   const config = JSON.parse(fs.readFileSync(DEV_CONFIG, 'utf8'))
   return `${JSON.stringify(
-    { ...config, plugins: [{ name: 'TView', url: BUNDLE }] },
+    { ...config, plugins: [{ name: 'TView', esmUrl: BUNDLE }] },
     null,
     2,
   )}\n`

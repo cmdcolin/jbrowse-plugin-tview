@@ -3,8 +3,8 @@
 //   pnpm demos:upload            build, upload, invalidate
 //   pnpm demos:upload --dry-run  say what it would do
 //
-// Two files: the config the links name, and the plugin bundle the config names.
-// Both are served from jbrowse.org, which is the origin the JBrowse in those
+// The config the links name, and the plugin bundle the config names with its
+// chunks. All are served from jbrowse.org, which is the origin the JBrowse in those
 // links is on — that is what keeps jbrowse-web's cross-origin plugin prompt out
 // of the way of a visitor who just clicked a link in the README.
 //
@@ -16,7 +16,8 @@ import fs from 'node:fs'
 
 const BUCKET = 's3://jbrowse.org/demos/tview'
 const DISTRIBUTION = 'E13LGELJOT4GQO'
-const BUNDLE = 'dist/jbrowse-plugin-tview.umd.production.min.js'
+const BUNDLE = 'dist/jbrowse-plugin-tview.esm.js'
+const CHUNKS = 'dist/chunks'
 const CONFIG = 'public/demo.json'
 const INDEX = 'public/demo-index.html'
 
@@ -27,7 +28,7 @@ const CACHE = 'Cache-Control: no-cache, must-revalidate'
 
 const dryRun = process.argv.includes('--dry-run')
 
-for (const file of [BUNDLE, CONFIG, INDEX]) {
+for (const file of [BUNDLE, CHUNKS, CONFIG, INDEX]) {
   if (!fs.existsSync(file)) {
     throw new Error(`${file} is missing; run: pnpm build && pnpm demos`)
   }
@@ -44,9 +45,24 @@ function run(cmd, args) {
   }
 }
 
+// the entry imports these by relative url, so they go up before it does. Their
+// names carry a hash of their content, and an upload deletes none, so a page
+// already open keeps the ones it was loaded with
+run('aws', [
+  's3',
+  'cp',
+  CHUNKS,
+  `${BUCKET}/chunks`,
+  '--recursive',
+  '--exclude',
+  '*.map',
+  '--content-type',
+  'application/javascript',
+])
+
 // `plugin.js` rather than the bundle's own name: what the demo needs is a
-// stable url for the config to point at, and the built filename says
-// "production.min" about a file nobody chose by name.
+// stable url for the config to point at, and the built one names the
+// package and format.
 run('aws', [
   's3',
   'cp',

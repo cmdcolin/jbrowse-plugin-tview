@@ -3,21 +3,53 @@ import http from 'node:http'
 import path from 'node:path'
 import * as esbuild from 'esbuild'
 import { globalExternals } from '@fal-works/esbuild-plugin-global-externals'
+import { hostShim } from '@jbrowse/core/ReExports/hostShim'
 import JBrowseReExports from '@jbrowse/core/ReExports/list'
 import prettyBytes from 'pretty-bytes'
 
 const isWatch = process.argv.includes('--watch')
 const PORT = process.env.PORT ? +process.env.PORT : 9000
 
-// Plugins must reuse the React/MUI/mobx instances JBrowse already loaded via
-// window.JBrowseExports — bundling a second copy causes duplicate-React errors.
-function createGlobalMap(jbrowseGlobals) {
-  return Object.fromEntries(
-    jbrowseGlobals.map(g => [
-      g,
-      { varName: `JBrowseExports["${g}"]`, type: 'cjs' },
-    ]),
-  )
+/**
+ * The bundle a JBrowse 5 host loads from a config's `esmUrl`. react-msaview
+ * sits behind the view's state-model thunk and lazy() panel, which splitting
+ * puts in dist/chunks/, resolved against the entry's own url. `hostShim` binds
+ * React, MUI, mobx and @jbrowse/core to the host's copies, and fails the build
+ * on a name the installed core does not serve.
+ */
+const esm = {
+  entryPoints: ['src/index.ts'],
+  bundle: true,
+  format: 'esm',
+  splitting: true,
+  outdir: 'dist',
+  chunkNames: 'chunks/[name]-[hash]',
+  metafile: true,
+}
+
+/**
+ * The single file a config's `url` names, for the configs written before the
+ * ESM build, which reach the latest release through unpkg.
+ */
+const umd = {
+  entryPoints: ['src/index.ts'],
+  bundle: true,
+  // JBrowse reads this off window after the UMD script loads
+  globalName: 'JBrowsePluginTView',
+  outfile: 'dist/jbrowse-plugin-tview.umd.production.min.js',
+  sourcemap: true,
+  minify: true,
+  metafile: true,
+  plugins: [
+    globalExternals(
+      Object.fromEntries(
+        JBrowseReExports.map(g => [
+          g,
+          { varName: `JBrowseExports["${g}"]`, type: 'cjs' },
+        ]),
+      ),
+    ),
+  ],
 }
 
 const rebuildLogPlugin = {
@@ -40,24 +72,7 @@ const rebuildLogPlugin = {
   },
 }
 
-const config = {
-  entryPoints: ['src/index.ts'],
-  bundle: true,
-  // JBrowse reads this off window after the UMD script loads
-  globalName: 'JBrowsePluginTView',
-  metafile: true,
-  plugins: [
-    globalExternals(createGlobalMap(JBrowseReExports)),
-    rebuildLogPlugin,
-  ],
-  ...(isWatch
-    ? { outfile: 'dist/out.js' }
-    : {
-        outfile: 'dist/jbrowse-plugin-tview.umd.production.min.js',
-        sourcemap: true,
-        minify: true,
-      }),
-}
+const plugins = [hostShim({ pluginName: 'TView' }), rebuildLogPlugin]
 
 function statFile(urlPath) {
   const file = path.join(process.cwd(), decodeURIComponent(urlPath))
@@ -112,7 +127,7 @@ function serveRange(req, res) {
 }
 
 if (isWatch) {
-  const ctx = await esbuild.context(config)
+  const ctx = await esbuild.context({ ...esm, plugins, entryNames: 'out' })
   // Proxy esbuild's server so we can inject CORS headers — esbuild dropped CORS
   // support in v0.25.0 and JBrowse Web needs it to fetch the bundle.
   const internalPort = PORT + 400
@@ -146,7 +161,16 @@ if (isWatch) {
   await ctx.watch()
   console.log('Watching files...')
 } else {
-  const result = await esbuild.build(config)
+  const [result] = await Promise.all([
+    esbuild.build({
+      ...esm,
+      plugins,
+      entryNames: 'jbrowse-plugin-tview.esm',
+      sourcemap: true,
+      minify: true,
+    }),
+    esbuild.build({ ...umd, plugins: [...umd.plugins, rebuildLogPlugin] }),
+  ])
   // Analyze bundle sizes/imports at https://esbuild.github.io/analyze/
   fs.writeFileSync('meta.json', JSON.stringify(result.metafile))
 }

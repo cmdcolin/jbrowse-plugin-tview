@@ -110,14 +110,14 @@ describe('regionLaunch', () => {
 
 describe('launchTView', () => {
   function capture() {
-    const addView = vi.fn()
-    return { addView, session: { addView } }
+    const launchView = vi.fn()
+    return { launchView, session: { launchView } }
   }
 
-  it('names the view after its locus and connects it', () => {
-    const { addView, session } = capture()
-    launchTView(session, { ...init, connectedViewId: 'lgv' })
-    expect(addView).toHaveBeenCalledWith('TView', {
+  it('names the view after its locus and connects it', async () => {
+    const { launchView, session } = capture()
+    await launchTView(session, { ...init, connectedViewId: 'lgv' })
+    expect(launchView).toHaveBeenCalledWith('TView', {
       type: 'TView',
       displayName: 'ctgA:1,001..2,000',
       connectedViewId: 'lgv',
@@ -125,10 +125,10 @@ describe('launchTView', () => {
     })
   })
 
-  it('lets a spec’s own view props through, a connected view included', () => {
-    const { addView, session } = capture()
-    launchTView(session, init, { colWidth: 4, connectedViewId: 'other' })
-    expect(addView.mock.calls[0]?.[1]).toMatchObject({
+  it('lets a spec’s own view props through, a connected view included', async () => {
+    const { launchView, session } = capture()
+    await launchTView(session, init, { colWidth: 4, connectedViewId: 'other' })
+    expect(launchView.mock.calls[0]?.[1]).toMatchObject({
       colWidth: 4,
       connectedViewId: 'other',
       displayName: 'ctgA:1,001..2,000',

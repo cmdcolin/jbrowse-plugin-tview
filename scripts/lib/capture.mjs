@@ -231,7 +231,7 @@ export function writeAdhocConfig({
     JSON.stringify(
       {
         plugins: [
-          { name: 'TView', url: `http://localhost:${port}/dist/out.js` },
+          { name: 'TView', esmUrl: `http://localhost:${port}/dist/out.js` },
         ],
         assemblies: [{ name: genome, ...(local ?? ucsc) }],
         tracks: sources.map(s => ({

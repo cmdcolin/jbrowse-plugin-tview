@@ -13,16 +13,22 @@ Commands, figures and demos: `docs/development.md`.
 - **Read `adapter` off a session track config directly, and its name through
   `getTrackName`**: v5 gives a frozen plain object, which `readConfObject`
   refuses.
+- **Keep react-msaview out of the plugin's entry.** The view's state model is a
+  thunk, so import `isTView` from `isTView.ts` and nothing but types from
+  `model.ts` outside the panel, and open a view with `session.launchView`:
+  `addView` throws until the model has loaded. After touching an import on the
+  registration path, check the entry's static imports in `meta.json`.
+- `pnpm build` also writes the UMD file, for configs written before the ESM
+  build that name it on unpkg. New configs name the ESM one with `esmUrl`.
 - Read the load's brackets from `transientHighlights['tview-load']`;
   `highlights` holds only what a reader added.
 
 ## Figures
 
 - `.test-jbrowse` has to be a v5 nightly: react-msaview (11 on) imports
-  `@jbrowse/core/util/tss-react`, which 4.3.0 does not re-export, and every
-  figure then fails with "JBrowsePluginTView is undefined". `pretest:e2e`
-  creates the directory only when it is missing, so check
-  `.test-jbrowse/version.txt`.
+  `@jbrowse/core/util/tss-react`, which 4.3.0 does not re-export, and the
+  configs name the ESM build, which only v5 loads. `pretest:e2e` creates the
+  directory only when it is missing, so check `.test-jbrowse/version.txt`.
 - Set `FIGURE_PORT` or `E2E_PORT` when 9000 is taken.
 
 ## Repeat measurement

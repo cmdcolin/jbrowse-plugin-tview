@@ -2,7 +2,7 @@
   "plugins": [
     {
       "name": "TView",
-      "url": "https://jbrowse.org/demos/tview/plugin.js"
+      "esmUrl": "https://jbrowse.org/demos/tview/plugin.js"
     }
   ],
   "assemblies": [

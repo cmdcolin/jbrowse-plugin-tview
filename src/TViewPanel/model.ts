@@ -686,9 +686,3 @@ export default function stateModelFactory() {
 
 export type JBrowsePluginTViewStateModel = ReturnType<typeof stateModelFactory>
 export type JBrowsePluginTViewModel = Instance<JBrowsePluginTViewStateModel>
-
-export function isTView(view: {
-  type: string
-}): view is JBrowsePluginTViewModel {
-  return view.type === 'TView'
-}

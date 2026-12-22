@@ -2,7 +2,7 @@
   "plugins": [
     {
       "name": "TView",
-      "url": "http://localhost:9000/dist/out.js"
+      "esmUrl": "http://localhost:9000/dist/out.js"
     }
   ],
   "assemblies": [

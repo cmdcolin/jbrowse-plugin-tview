@@ -123,7 +123,6 @@ declare global {
   interface Window {
     JBrowseSession: any
     JBrowseRootModel: any
-    JBrowsePluginTView: unknown
     tviewCalls: number
   }
 }
@@ -198,15 +197,13 @@ describe('dev server', () => {
 })
 
 describe('tview plugin in jbrowse-web', () => {
-  it('loads the UMD bundle and registers the TView view type', async () => {
+  it('loads the bundle and registers the TView view type', async () => {
     const { page, errors } = await openJBrowse()
     const info = await page.evaluate(() => ({
-      pluginLoaded: typeof window.JBrowsePluginTView,
       viewTypes: window.JBrowseRootModel.pluginManager
         .getElementTypesInGroup('view')
         .map((v: { name: string }) => v.name),
     }))
-    expect(info.pluginLoaded).toBe('object')
     expect(info.viewTypes).toContain('TView')
     // the plugin itself must not throw; upstream data errors are not our concern
     expect(errors.filter(e => /TView|tview/i.test(e))).toEqual([])
@@ -700,9 +697,9 @@ describe('tview plugin in jbrowse-web', () => {
   it('ties columns and genome positions together both ways', async () => {
     const { page, errors } = await openJBrowse()
     await waitForDisplay(page)
-    await page.evaluate(() => {
+    await page.evaluate(async () => {
       const session = window.JBrowseSession
-      session.addView('TView', {
+      await session.launchView('TView', {
         type: 'TView',
         init: {
           assembly: 'volvox',

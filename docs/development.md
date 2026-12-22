@@ -44,7 +44,7 @@ and the links open whatever was last uploaded.
 
 The demo is hosted on jbrowse.org, the origin JBrowse Web nightly is served
 from, because jbrowse-web asks a visitor to confirm a cross-origin config that
-names a UMD plugin. With the config on GitHub and the bundle on a CDN, every
+names a plugin by url. With the config on GitHub and the bundle on a CDN, every
 demo link would open on a dialog headed "Warning".
 
 ## Figures
