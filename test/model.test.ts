@@ -375,6 +375,82 @@ describe('the bracket highlights', () => {
   })
 })
 
+describe('a load over another region', () => {
+  function rowsOf(count: number, columnCount = REFERENCE_ROW.length) {
+    const names = [
+      REFERENCE,
+      ...Array.from({ length: count - 1 }, (_, i) => `r${i}`),
+    ]
+    return handBuilt({
+      msa: names.map(name => `>${name}\n${REFERENCE_ROW}\n`).join(''),
+      rowData: Object.fromEntries(
+        names.map(name => [name, { sample: 'HG002' }]),
+      ),
+      columnCount,
+    })
+  }
+
+  async function moveTo(
+    model: ReturnType<typeof view>,
+    plan: TviewPlanResult,
+    region = { refName: 'ctgA', start: 500, end: 510 },
+  ) {
+    fetchPlan.mockResolvedValue({ ...plan, region })
+    model.setInit({ ...model.init!, loc: 'ctgA:501..510' })
+    await new Promise(r => setTimeout(r, 0))
+  }
+
+  it('fits the threshold and column width again after a session restore', async () => {
+    fetchPlan.mockResolvedValue(rowsOf(20, 3000))
+    const saved = JSON.parse(JSON.stringify(getSnapshot(await loaded())))
+    const model = await loaded(saved)
+    expect(model.allowedGappyness).toBe(95)
+    expect(model.colWidth).toBe(1)
+
+    await moveTo(model, rowsOf(500))
+    expect(model.allowedGappyness).toBe(99.8)
+    expect(model.colWidth).toBe(10)
+  })
+
+  it('keeps a threshold and column width the reader set', async () => {
+    fetchPlan.mockResolvedValue(rowsOf(20, 3000))
+    const model = await loaded()
+    model.setAllowedGappyness(50)
+    model.setColWidth(7)
+    await moveTo(model, rowsOf(500))
+    expect(model.allowedGappyness).toBe(50)
+    expect(model.colWidth).toBe(7)
+  })
+
+  it('drops the clicked and hovered columns and the selection', async () => {
+    const model = await loaded({ connectedViewId: undefined })
+    model.setMouseClickPos(5, 0)
+    model.setMousePos(3, 0)
+    expect(model.connectedHighlights).toHaveLength(2)
+    model.setSelection({ start: 2, end: 4 })
+    model.setTrimToSelection(true)
+
+    await moveTo(model, handBuilt())
+    expect(model.connectedHighlights).toEqual([])
+    expect(model.selection).toBeUndefined()
+    expect(model.trimToSelection).toBe(false)
+  })
+
+  it('keeps a restored selection on its first load', async () => {
+    const model = await loaded({ selection: { start: 2, end: 4 } })
+    expect(model.selection).toEqual({ start: 2, end: 4 })
+  })
+})
+
+describe('the toolbar', () => {
+  it('is the icon one unless the snapshot says otherwise', async () => {
+    const model = await loaded()
+    expect(model.embeddedMode).toBe(true)
+    expect(getSnapshot(model)).not.toHaveProperty('embeddedMode')
+    expect((await loaded({ embeddedMode: false })).embeddedMode).toBe(false)
+  })
+})
+
 describe('column to reference position', () => {
   it('reads the reference row, an inserted or gapped column taking the next base', async () => {
     const model = await loaded()
