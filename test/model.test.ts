@@ -453,7 +453,9 @@ describe('the toolbar', () => {
 
 describe('column to reference position', () => {
   it('reads the reference row, an inserted or gapped column taking the next base', async () => {
-    const model = await loaded()
+    // the fixture's last block column is a gap in every row, which hideGaps
+    // may hide, and this reads every column of the file
+    const model = await loaded({ hideGaps: false })
     expect(model.blanks).toEqual([])
     expect(
       REFERENCE_ROW.split('').map((_, col) => model.colToGenomeRegion(col)),
