@@ -2,9 +2,7 @@ import fs from 'node:fs'
 import http from 'node:http'
 import path from 'node:path'
 import * as esbuild from 'esbuild'
-import { globalExternals } from '@fal-works/esbuild-plugin-global-externals'
 import { hostShim } from '@jbrowse/core/ReExports/hostShim'
-import JBrowseReExports from '@jbrowse/core/ReExports/list'
 import prettyBytes from 'pretty-bytes'
 
 const isWatch = process.argv.includes('--watch')
@@ -25,31 +23,6 @@ const esm = {
   outdir: 'dist',
   chunkNames: 'chunks/[name]-[hash]',
   metafile: true,
-}
-
-/**
- * The single file a config's `url` names, for the configs written before the
- * ESM build, which reach the latest release through unpkg.
- */
-const umd = {
-  entryPoints: ['src/index.ts'],
-  bundle: true,
-  // JBrowse reads this off window after the UMD script loads
-  globalName: 'JBrowsePluginTView',
-  outfile: 'dist/jbrowse-plugin-tview.umd.production.min.js',
-  sourcemap: true,
-  minify: true,
-  metafile: true,
-  plugins: [
-    globalExternals(
-      Object.fromEntries(
-        JBrowseReExports.map(g => [
-          g,
-          { varName: `JBrowseExports["${g}"]`, type: 'cjs' },
-        ]),
-      ),
-    ),
-  ],
 }
 
 const rebuildLogPlugin = {
@@ -161,16 +134,13 @@ if (isWatch) {
   await ctx.watch()
   console.log('Watching files...')
 } else {
-  const [result] = await Promise.all([
-    esbuild.build({
-      ...esm,
-      plugins,
-      entryNames: 'jbrowse-plugin-tview.esm',
-      sourcemap: true,
-      minify: true,
-    }),
-    esbuild.build({ ...umd, plugins: [...umd.plugins, rebuildLogPlugin] }),
-  ])
+  const result = await esbuild.build({
+    ...esm,
+    plugins,
+    entryNames: 'jbrowse-plugin-tview.esm',
+    sourcemap: true,
+    minify: true,
+  })
   // Analyze bundle sizes/imports at https://esbuild.github.io/analyze/
   fs.writeFileSync('meta.json', JSON.stringify(result.metafile))
 }

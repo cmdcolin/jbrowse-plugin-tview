@@ -18,8 +18,6 @@ Commands, figures and demos: `docs/development.md`.
   `model.ts` outside the panel, and open a view with `session.launchView`:
   `addView` throws until the model has loaded. After touching an import on the
   registration path, check the entry's static imports in `meta.json`.
-- `pnpm build` also writes the UMD file, for configs written before the ESM
-  build that name it on unpkg. New configs name the ESM one with `esmUrl`.
 - Read the load's brackets from `transientHighlights['tview-load']`;
   `highlights` holds only what a reader added.
 

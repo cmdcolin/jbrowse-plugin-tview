@@ -51,7 +51,6 @@
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
-    "@fal-works/esbuild-plugin-global-externals": "^2.1.2",
     "@gmod/bam": "^10.3.0",
     "@gmod/indexedfasta": "^5.0.14",
     "@jbrowse/core": "5.0.0-beta.24",
